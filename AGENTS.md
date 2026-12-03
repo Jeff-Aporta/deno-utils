@@ -61,7 +61,7 @@ deno-utils/
 
 | Módulo | SHA |
 |---|---|
-| `ia-gratis` | `4f5883776a726c9798ee1803eaf58fa5c5860403` |
+| `ia-gratis` | `b71baabb4a94c58456f9bb35a871783b05ad5fba` |
 
 ## Cómo se trabaja aquí
 
