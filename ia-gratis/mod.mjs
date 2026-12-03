@@ -58,8 +58,14 @@ export function comoMensajes(texto, sistema = null) {
  * @param {number} [opciones.temperatura=0.2]
  * @param {number} [opciones.intentos] Cuántos intentos como máximo (por defecto, 2 por ruta).
  * @param {object[]} [opciones.rutas] Rutas ya calculadas (para las pruebas).
- * @param {Function} [opciones.fetch]
- * @param {object} [opciones.estado]
+ * @param {{groq?: string[], openrouter?: string[]}} [opciones.llaves] Llaves explícitas (tienen prioridad).
+ * @param {string[]} [opciones.archivos] Ficheros de llaves que decide el consumidor (.env o JSON de secretos).
+ * @param {string[]} [opciones.modelosGroq] Los modelos de Groq a probar.
+ * @param {string[]} [opciones.modelosOpenrouter] Los modelos de OpenRouter (SOLO los `:free`).
+ * @param {typeof fetch} [opciones.fetch] El fetch (para las pruebas).
+ * @param {(ms: number) => Promise<void>} [opciones.espera] La espera (para las pruebas).
+ * @param {object} [opciones.estado] El estado del enfriamiento ({ruta} en un fichero, o en memoria).
+ * @param {number} [opciones.timeout] Milisegundos del tiempo límite de la petición.
  * @returns {Promise<object>} El objeto pedido (o `{ texto }` si `json: false`).
  */
 export async function completarGratis(messages, opciones = {}) {
@@ -123,11 +129,23 @@ export async function completarGratis(messages, opciones = {}) {
 
 /**
  * La transcripción de un audio con Whisper de Groq (rotando las llaves).
+ *
+ * LANZA si no puede transcribir (no hay llaves, no hay red, no hay cuota): quien llama decide.
+ *
  * @param {Uint8Array|ArrayBuffer|Blob} bytes El audio.
  * @param {object} [opciones]
  * @param {string} [opciones.nombre='audio.ogg'] Nombre del fichero (Groq mira la extensión).
  * @param {string} [opciones.idioma] El idioma del audio (VACÍO = que Whisper lo detecte solo).
  * @param {string} [opciones.tipo='audio/ogg'] Tipo MIME.
+ * @param {{groq?: string[], openrouter?: string[]}} [opciones.llaves] Llaves explícitas (tienen prioridad).
+ * @param {string[]} [opciones.archivos] Ficheros de llaves que decide el consumidor (.env o JSON de secretos).
+ * @param {object} [opciones.estado] El estado del enfriamiento ({ruta} en un fichero, o en memoria).
+ * @param {typeof fetch} [opciones.fetch] El fetch (para las pruebas).
+ * @param {(ms: number) => Promise<void>} [opciones.espera] La espera (para las pruebas).
+ * @param {number} [opciones.intentos] Cuántos intentos como máximo.
+ * @param {number} [opciones.timeout] Milisegundos del tiempo límite de la petición.
+ * @param {number} [opciones.esperaMs] Qué se espera si todas las llaves están en enfriamiento.
+ * @param {string[]} [opciones.modelosStt] Los modelos de STT a probar (por defecto, los de Whisper).
  * @returns {Promise<{texto: string, _modelo: string, _llave: string}>}
  */
 export async function transcribirGratis(bytes, opciones = {}) {
