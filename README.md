@@ -12,8 +12,17 @@ lo pone el consumidor en su configuración local.
 | Dominio | Qué da | Módulo |
 |---|---|---|
 | `ia-gratis` | Lenguaje gratis (Groq + OpenRouter `:free`, rotando las llaves) y voz→texto (Whisper de Groq) | [`ia-gratis/mod.mjs`](ia-gratis/mod.mjs) |
+| `reintentos` | Reintentar una operación que puede fallar (espera creciente, azar y `Retry-After`) | [`reintentos/reintentar.mjs`](reintentos/reintentar.mjs) |
+| `ficheros` | Escribir un fichero sin dejar nunca uno a medias (`.tmp` + renombrar) | [`ficheros/atomico.mjs`](ficheros/atomico.mjs) |
+| `telegram` | Enviar mensajes a un chat de Telegram (troceados y con reintentos) | [`telegram/enviar.mjs`](telegram/enviar.mjs) |
 
 El índice completo de los documentos está en [`AGENTS.md`](AGENTS.md).
+
+## El pin que se está usando ahora
+
+**`a6fc9bc3ec64022efee343aca94b94540455c0a3`** — el commit verificado del módulo `ia-gratis` que consumen los
+repos. Para el resto de dominios, el SHA es el del commit donde se publicaron (está en el `AGENTS.md` del
+consumidor y en su `vendor/deno-utils/vendor.json`).
 
 ## Consumo por CDN (SIEMPRE con el SHA pinado)
 

@@ -8,3 +8,6 @@
 //   import { completarGratis, transcribirGratis } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@<sha40>/mod.mjs';
 export * from './ia-gratis/mod.mjs';
 export { main as cliIaGratis } from './ia-gratis/cli.mjs';
+export * from './reintentos/reintentar.mjs';
+export * from './ficheros/atomico.mjs';
+export * from './telegram/enviar.mjs';

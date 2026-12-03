@@ -46,6 +46,9 @@ deno-utils/
     llaves.mjs                → de dónde salen las llaves y qué rutas hay (candado :free)
     estado.mjs                → el enfriamiento de las llaves (memoria o fichero)
     cli.mjs                   → el CLI: probar | transcribir
+  reintentos/                → reintentar(): espera creciente con azar y Retry-After
+  ficheros/                  → escribirAtomico(): escribir sin dejar un fichero a medias
+  telegram/                  → enviarTelegram(): enviar a la Bot API, troceado y con reintentos
   agentes/
     specs/                    → qué hace cada cosa
     runbooks/                 → cómo se hace, paso a paso
