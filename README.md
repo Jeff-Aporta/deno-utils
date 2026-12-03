@@ -20,9 +20,19 @@ El índice completo de los documentos está en [`AGENTS.md`](AGENTS.md).
 
 ## El pin que se está usando ahora
 
-**`b71baabb4a94c58456f9bb35a871783b05ad5fba`** — el commit verificado del módulo `ia-gratis` que consumen los
-repos. Para el resto de dominios, el SHA es el del commit donde se publicaron (está en el `AGENTS.md` del
-consumidor y en su `vendor/deno-utils/vendor.json`).
+**`b71baabb4a94c58456f9bb35a871783b05ad5fba`** — el commit verificado del módulo `ia-gratis`.
+
+El contenido de `ia-gratis/` **no ha cambiado** desde ese commit: cualquier SHA posterior sirve igual (el
+módulo es byte a byte el mismo). Por eso dos consumidores pueden llevar SHAs distintos sin que el módulo sea
+distinto: cada consumidor anota **el suyo** en su `vendor/deno-utils/vendor.json` y en su `AGENTS.md`.
+
+| Consumidor | Módulos | SHA que lleva |
+|---|---|---|
+| Las herramientas del gestor (el envoltorio de las llaves) | `ia-gratis` | `b71baab…` |
+| El bot de WhatsApp | `ia-gratis`, `reintentos` | `324c833…` |
+| El bot de Telegram | `ia-gratis` | lo pone su encargo (mismo módulo, mismo contrato) |
+
+Para el resto de dominios, el SHA es el del commit donde se publicaron.
 
 ## Consumo por CDN (SIEMPRE con el SHA pinado)
 

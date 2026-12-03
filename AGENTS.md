@@ -63,6 +63,10 @@ deno-utils/
 |---|---|
 | `ia-gratis` | `b71baabb4a94c58456f9bb35a871783b05ad5fba` |
 
+> `ia-gratis/` **no ha cambiado** desde ese SHA: cualquier commit posterior lleva el mismo módulo byte a byte.
+> Cada consumidor anota **su** SHA (el que verificó) en su `vendor/deno-utils/vendor.json` y en su `AGENTS.md`.
+> Ver el estado de cada consumidor en [`agents/specs/inventario-duplicados.md`](agents/specs/inventario-duplicados.md).
+
 ## Cómo se trabaja aquí
 
 ```bash

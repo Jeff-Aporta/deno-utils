@@ -37,13 +37,23 @@ no fusionar cambios entre encargos):
 | Encargo | Repo | Qué cambia |
 |---|---|---|
 | `dedup-crm` | `projs/crm` | el cliente Groq/OpenRouter y el STT pasan a `deno-utils/ia-gratis` (lo de DeepSeek de pago se queda) | espera a `agents-crm` |
-| `dedup-whatsapp-bot` | `transversales/whatsapp-bot` | el parser de `.env` (duplicado dentro del repo) y el reintento con `Retry-After` pasan a `deno-utils` | **hecho** (3-dic-2026, pin `02507c2`): el parser (`ia-gratis`) y el reintento (`reintentos`) vendorizados; el STT ya venía de `stt-whatsapp` |
+| `dedup-whatsapp-bot` | `transversales/whatsapp-bot` | el parser de `.env` (duplicado dentro del repo) y el reintento con `Retry-After` pasan a `deno-utils` | **hecho** (3-dic-2026): vendoriza `ia-gratis` y `reintentos` con el pin `324c833`; el STT ya venía del módulo compartido |
 | `dedup-dsh-telegram` | `~/.dsh/repos/dsh-telegram` | el transporte de Telegram (idéntico al de chat-assistant) pasa a `deno-utils` | espera a `agents-dsh-telegram` y a `stt-telegram` |
 | `dedup-dsh-chat-assistant` | `~/.dsh/repos/dsh-chat-assistant` | el transporte de Telegram y la transcripción de voz pasan a `deno-utils` | espera a `agents-dsh-chat-assistant` |
 | `dedup-iswc-base` | `transversales/iswc-base` | el backoff con `Retry-After` y la escritura atómica pasan a `deno-utils` (las fechas y los números se quedan en iswc-base) | espera a `agents-iswc-base` |
 
 Además, los dos bots de STT (`stt-whatsapp` y `stt-telegram`) consumen `ia-gratis` por pin SHA: los dos usan la
 **misma** función `transcribirGratis` del módulo público.
+
+### El STT de los dos bots (estado)
+
+| Bot | Qué usa | Estado |
+|---|---|---|
+| WhatsApp | `vendor/deno-utils/ia-gratis/mod.mjs` → `transcribirGratis` (el módulo público, pin `324c833`) | **hecho**: el bot descarga el medio, transcribe, guarda la transcripción en el historial y contesta con lo que oyó (con runbook y ronda de ensayos propios) |
+| Telegram | `vendor/deno-utils/ia-gratis/mod.mjs` → `transcribirGratis` (el mismo módulo) | **encolado** (`stt-telegram`): espera a que este repo (la fuente) esté publicado |
+
+Mientras el bot de Telegram no vendorice el módulo, los dos no llevan (por construcción) el mismo SHA: el
+runbook `stt-consumidores` dice cómo igualarlos.
 
 ## Reglas para no volver a duplicar
 

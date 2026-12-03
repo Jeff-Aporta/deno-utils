@@ -58,11 +58,27 @@ consumidores la puedan pinar.
    - Verifica: el SHA de los cuatro sitios es el mismo.
    - Si falla: **PARAR** y reportar qué sitio quedó sin actualizar.
 
-5. **Avisar a los consumidores** (los que vendorizan): cada consumidor tiene su runbook
+5. **Copiar la herramienta que envuelve al módulo a cada nodo** (el envoltorio de las llaves vive junto al
+   gestor de cada nodo; el módulo, en el `vendor/` de cada uno):
+
+   | Nodo | Dónde va el envoltorio | Dónde va la copia del módulo |
+   |---|---|---|
+   | PC | la carpeta de trabajo del gestor (junto a sus scripts) | `vendor/deno-utils/` de esa misma carpeta |
+   | VPS | la carpeta de trabajo del gestor del VPS | `vendor/deno-utils/` de esa misma carpeta |
+
+   ```bash
+   node agents/scripts/vendorizar.mjs <carpeta-de-trabajo> <sha40> ia-gratis
+   ```
+
+   - Verifica: el envoltorio carga sin error (`node -e "import('<ruta>/llaves-gratis.mjs')"` sale sin
+     «falta la copia vendorizada») y su `vendor/deno-utils/vendor.json` tiene el SHA nuevo.
+   - Si falla: **PARAR**: sin la copia vendorizada, el envoltorio no arranca y el nodo se queda sin IA gratis.
+
+6. **Avisar a los consumidores** (los que vendorizan): cada consumidor tiene su runbook
    `actualizar-pin` (este repo, `agents/runbooks/actualizar-pin.md`).
 
    ```bash
-   node agentes/scripts/vendorizar.mjs <carpeta-consumidor> <sha40>
+   node agents/scripts/vendorizar.mjs <carpeta-consumidor> <sha40>
    ```
 
    - Verifica: `vendor/deno-utils/vendor.json` en el consumidor tiene el SHA nuevo.
@@ -73,6 +89,6 @@ consumidores la puedan pinar.
 ```
 RUNBOOK: publicar-version
 SHA: <sha40>
-PASOS: <n ok>/5
+PASOS: <n ok>/6
 RESULTADO: <OK|FALLO>
 ```
