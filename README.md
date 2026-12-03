@@ -20,16 +20,18 @@ El índice completo de los documentos está en [`AGENTS.md`](AGENTS.md).
 
 ## El pin que se está usando ahora
 
-**`b71baabb4a94c58456f9bb35a871783b05ad5fba`** — el commit verificado del módulo `ia-gratis`.
+**`8d432a27f6f829c5d5112c7e82e078d9ce241543`** — el commit verificado del módulo `ia-gratis` (la última vez que
+el módulo cambió).
 
-El contenido de `ia-gratis/` **no ha cambiado** desde ese commit: cualquier SHA posterior sirve igual (el
-módulo es byte a byte el mismo). Por eso dos consumidores pueden llevar SHAs distintos sin que el módulo sea
-distinto: cada consumidor anota **el suyo** en su `vendor/deno-utils/vendor.json` y en su `AGENTS.md`.
+El pin de un módulo es **el commit donde ese módulo cambió por última vez**: un commit posterior que solo toque
+otros módulos o la documentación deja `ia-gratis/` byte a byte igual, así que ese SHA sigue sirviendo. Por eso
+dos consumidores pueden llevar SHAs distintos sin que el módulo sea distinto: cada consumidor anota **el suyo**
+en su `vendor/deno-utils/vendor.json` y en su `AGENTS.md`.
 
 | Consumidor | Módulos | SHA que lleva |
 |---|---|---|
-| Las herramientas del gestor (el envoltorio de las llaves) | `ia-gratis` | `b71baab…` |
-| El bot de WhatsApp | `ia-gratis`, `reintentos` | `324c833…` |
+| Las herramientas del gestor (el envoltorio de las llaves) | `ia-gratis` | `8d432a2…` |
+| El bot de WhatsApp | `ia-gratis`, `reintentos` | `324c833…` (módulo sin cambios desde entonces) |
 | El bot de Telegram | `ia-gratis` | lo pone su encargo (mismo módulo, mismo contrato) |
 
 Para el resto de dominios, el SHA es el del commit donde se publicaron.

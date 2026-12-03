@@ -44,6 +44,7 @@ utilidades que **elimine redundancias y duplicados entre repos**, con **un solo 
 | [`agents/runbooks/README.md`](agents/runbooks/README.md) | Qué va en los runbooks (el CÓMO) y cuáles hay ya en el repo |
 | [`agents/runbooks/actualizar-pin.md`](agents/runbooks/actualizar-pin.md) | Subir el pin de deno-utils en un repo consumidor (vendorizar, probar, commit, push, VPS) |
 | [`agents/runbooks/publicar-version.md`](agents/runbooks/publicar-version.md) | Publicar una versión nueva: puerta de calidad, push, SHA en los sitios donde se lee y aviso a los consumidores |
+| [`agents/runbooks/destilar-utilidad-publica.md`](agents/runbooks/destilar-utilidad-publica.md) | Cuando una utilidad está repetida en varios repos: destilarla aquí como módulo, publicarla y encolar **un** encargo por consumidor |
 | [`agents/runbooks/stt-consumidores.md`](agents/runbooks/stt-consumidores.md) | Los dos bots que transcriben notas de voz (WhatsApp y Telegram) con ESTA MISMA función: ver el pin de cada uno, vendorizar el módulo nuevo en los dos, el gate de cada bot y la comprobación de que los dos usan el MISMO SHA |
 
 ### `agents/scripts/` (las herramientas)
@@ -77,9 +78,10 @@ deno-utils/
 
 | Módulo | SHA |
 |---|---|
-| `ia-gratis` | `b71baabb4a94c58456f9bb35a871783b05ad5fba` |
+| `ia-gratis` | `8d432a27f6f829c5d5112c7e82e078d9ce241543` |
 
-> `ia-gratis/` **no ha cambiado** desde ese SHA: cualquier commit posterior lleva el mismo módulo byte a byte.
+> El SHA de un módulo es **el commit donde ese módulo cambió por última vez**: un commit posterior que solo
+> toque otros módulos (o la documentación) deja el módulo byte a byte igual, así que el pin sigue valiendo.
 > Cada consumidor anota **su** SHA (el que verificó) en su `vendor/deno-utils/vendor.json` y en su `AGENTS.md`.
 > Ver el estado de cada consumidor en [`agents/specs/inventario-duplicados.md`](agents/specs/inventario-duplicados.md).
 
