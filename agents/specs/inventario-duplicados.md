@@ -36,11 +36,14 @@ no fusionar cambios entre encargos):
 
 | Encargo | Repo | Qué cambia |
 |---|---|---|
-| `dedup-crm` | `projs/crm/api-crm` | el cliente Groq/OpenRouter y el STT pasan a `deno-utils/ia-gratis` (lo de DeepSeek de pago se queda) |
-| `dedup-whatsapp-bot` | `transversales/whatsapp-bot` | el STT (notas de voz) y el reintento con `Retry-After` pasan a `deno-utils` |
-| `dedup-dsh-telegram` | `~/.dsh/repos/dsh-telegram` | el transporte de Telegram y el STT pasan a `deno-utils` |
-| `dedup-dsh-chat-assistant` | `~/.dsh/repos/dsh-chat-assistant` | el transporte de Telegram (idéntico al de Telegram) y el STT pasan a `deno-utils` |
-| `dedup-iswc-base` | `transversales/iswc-base` | el backoff con `Retry-After` y la escritura atómica pasan a `deno-utils` (las fechas y los números se quedan en iswc-base) |
+| `dedup-crm` | `projs/crm` | el cliente Groq/OpenRouter y el STT pasan a `deno-utils/ia-gratis` (lo de DeepSeek de pago se queda) | espera a `agents-crm` |
+| `dedup-whatsapp-bot` | `transversales/whatsapp-bot` | el parser de `.env` (duplicado dentro del repo) y el reintento con `Retry-After` pasan a `deno-utils` | espera a `stt-whatsapp` (el STT es de ese encargo) |
+| `dedup-dsh-telegram` | `~/.dsh/repos/dsh-telegram` | el transporte de Telegram (idéntico al de chat-assistant) pasa a `deno-utils` | espera a `agents-dsh-telegram` y a `stt-telegram` |
+| `dedup-dsh-chat-assistant` | `~/.dsh/repos/dsh-chat-assistant` | el transporte de Telegram y la transcripción de voz pasan a `deno-utils` | espera a `agents-dsh-chat-assistant` |
+| `dedup-iswc-base` | `transversales/iswc-base` | el backoff con `Retry-After` y la escritura atómica pasan a `deno-utils` (las fechas y los números se quedan en iswc-base) | espera a `agents-iswc-base` |
+
+Además, los dos bots de STT (`stt-whatsapp` y `stt-telegram`) consumen `ia-gratis` por pin SHA: los dos usan la
+**misma** función `transcribirGratis` del módulo público.
 
 ## Reglas para no volver a duplicar
 
