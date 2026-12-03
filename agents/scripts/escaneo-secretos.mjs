@@ -36,6 +36,9 @@ const PATRONES = [
 function ficheros(dir) {
   const salida = [];
   for (const entrada of readdirSync(dir, { withFileTypes: true })) {
+    // El `.git` da igual si es carpeta o FICHERO (en un worktree es un fichero con la ruta del
+    // repo: si no se ignora, la ruta de la maquina sale como hallazgo).
+    if (entrada.name === '.git') continue;
     if (entrada.isDirectory()) {
       if (IGNORAR_DIRS.has(entrada.name)) continue;
       salida.push(...ficheros(join(dir, entrada.name)));

@@ -7,7 +7,7 @@
     "./ia-gratis/cli": "./ia-gratis/cli.mjs"
   },
   "tasks": {
-    "check": "deno check mod.mjs ia-gratis/mod.mjs ia-gratis/cli.mjs",
+    "check": "deno check mod.mjs ia-gratis/mod.mjs ia-gratis/cli.mjs telegram/enviar.mjs reintentos/reintentar.mjs ficheros/atomico.mjs",
     "test": "deno test --allow-env --allow-read --allow-write --allow-net pruebas/",
     "test:node": "node --test \"pruebas/*.test.mjs\"",
     "test:all": "deno task check && deno task test && deno task test:node",
@@ -16,10 +16,10 @@
   },
   "fmt": {
     "lineWidth": 140,
-    "include": ["mod.mjs", "ia-gratis/", "pruebas/", "agentes/scripts/"]
+    "include": ["mod.mjs", "ia-gratis/", "telegram/", "reintentos/", "ficheros/", "pruebas/", "agentes/scripts/"]
   },
   "lint": {
-    "include": ["mod.mjs", "ia-gratis/", "pruebas/", "agentes/scripts/"]
+    "include": ["mod.mjs", "ia-gratis/", "telegram/", "reintentos/", "ficheros/", "pruebas/", "agentes/scripts/"]
   },
   "nodeModulesDir": "none"
 }
