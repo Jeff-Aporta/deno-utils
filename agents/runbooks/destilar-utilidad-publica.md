@@ -86,7 +86,7 @@ por repo), sin que dos encargos toquen el mismo repo a la vez.
      otro dominio), y termina con el cierre común.
    - Si el repo **ya tiene** `agents/` aplicado: sin dependencia (no hay nada que esperar).
    - Si no la tiene: depende de `agents-<repo>` (para que no se solapen los cambios).
-   - Verifica: el encargo aparece en la cola del nodo que le toca (carpeta `D:/VPS/*` → VPS).
+   - Verifica: el encargo aparece en la cola del nodo que le toca (la carpeta del repo decide el nodo).
    - Si falla: **PARAR**: un encargo sin brief no sirve.
 
 8. **Avisar a los consumidores**: cada consumidor tiene su runbook `actualizar-pin` (este repo). Para **subir el
