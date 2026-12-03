@@ -14,7 +14,7 @@ lo pone el consumidor en su configuración local.
 | `ia-gratis` | Lenguaje gratis (Groq + OpenRouter `:free`, rotando las llaves) y voz→texto (Whisper de Groq) | [`ia-gratis/mod.mjs`](ia-gratis/mod.mjs) |
 | `reintentos` | Reintentar una operación que puede fallar (espera creciente, azar y `Retry-After`) | [`reintentos/reintentar.mjs`](reintentos/reintentar.mjs) |
 | `ficheros` | Escribir un fichero sin dejar nunca uno a medias (`.tmp` + renombrar) | [`ficheros/atomico.mjs`](ficheros/atomico.mjs) |
-| `telegram` | Enviar mensajes a un chat de Telegram (troceados y con reintentos) | [`telegram/enviar.mjs`](telegram/enviar.mjs) |
+| `telegram` | El transporte de Telegram (la Bot API): enviar (troceado y con reintentos), editar, borrar y llamar a un método cualquiera | [`telegram/enviar.mjs`](telegram/enviar.mjs) |
 
 El índice completo de los documentos está en [`AGENTS.md`](AGENTS.md).
 
@@ -33,6 +33,7 @@ en su `vendor/deno-utils/vendor.json` y en su `AGENTS.md`.
 | Las herramientas del gestor (el envoltorio de las llaves) | `ia-gratis` | `58ed5eeb…` |
 | El bot de WhatsApp | `ia-gratis`, `reintentos` | `324c833…` (módulo sin cambios desde entonces) |
 | El bot de Telegram | `ia-gratis` | lo pone su encargo (mismo módulo, mismo contrato) |
+| El perfil del bot de chat (el bus de mensajería) | `telegram`, `ia-gratis`, `reintentos` | `aded3a7f…` (el commit donde `telegram/` cambió por última vez) |
 
 Para el resto de dominios, el SHA es el del commit donde se publicaron.
 
