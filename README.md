@@ -42,19 +42,27 @@ El SHA que se está usando ahora está en [`AGENTS.md`](AGENTS.md) y en el READM
 
 Para que el consumidor no dependa de la red en tiempo de ejecución y para que el pin quede auditado:
 
-1. Copiar el módulo a `vendor/deno-utils/` del repo del consumidor.
-2. Escribir `vendor/deno-utils/vendor.json` con el repo y el SHA:
+1. Copiar el módulo (o varios) a `vendor/deno-utils/` del repo del consumidor.
+2. Escribir `vendor/deno-utils/vendor.json` con el repo, el SHA y los módulos vendorizados:
 
 ```json
 {
   "repo": "Jeff-Aporta/deno-utils",
   "sha": "<sha40>",
-  "modulo": "ia-gratis",
-  "actualizado": "<AAAA-MM-DD>"
+  "modulos": ["ia-gratis", "reintentos"],
+  "actualizado": "<AAAA-MM-DD>",
+  "ficheros": ["ia-gratis/mod.mjs", "reintentos/reintentar.mjs"]
 }
 ```
 
 3. Importar desde la copia local: `import { completarGratis } from '../vendor/deno-utils/ia-gratis/mod.mjs';`
+
+El script que hace los pasos 1 y 2 (y **mergea** el manifiesto, para que un consumidor use varios módulos) es
+`agents/scripts/vendorizar.mjs`:
+
+```bash
+node agents/scripts/vendorizar.mjs <carpeta-consumidor> <sha40> ia-gratis,reintentos
+```
 
 El runbook para actualizar el pin está en [`agents/runbooks/actualizar-pin.md`](agents/runbooks/actualizar-pin.md).
 

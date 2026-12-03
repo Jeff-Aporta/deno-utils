@@ -37,7 +37,7 @@ no fusionar cambios entre encargos):
 | Encargo | Repo | Qué cambia |
 |---|---|---|
 | `dedup-crm` | `projs/crm` | el cliente Groq/OpenRouter y el STT pasan a `deno-utils/ia-gratis` (lo de DeepSeek de pago se queda) | espera a `agents-crm` |
-| `dedup-whatsapp-bot` | `transversales/whatsapp-bot` | el parser de `.env` (duplicado dentro del repo) y el reintento con `Retry-After` pasan a `deno-utils` | espera a `stt-whatsapp` (el STT es de ese encargo) |
+| `dedup-whatsapp-bot` | `transversales/whatsapp-bot` | el parser de `.env` (duplicado dentro del repo) y el reintento con `Retry-After` pasan a `deno-utils` | **hecho** (3-dic-2026, pin `02507c2`): el parser (`ia-gratis`) y el reintento (`reintentos`) vendorizados; el STT ya venía de `stt-whatsapp` |
 | `dedup-dsh-telegram` | `~/.dsh/repos/dsh-telegram` | el transporte de Telegram (idéntico al de chat-assistant) pasa a `deno-utils` | espera a `agents-dsh-telegram` y a `stt-telegram` |
 | `dedup-dsh-chat-assistant` | `~/.dsh/repos/dsh-chat-assistant` | el transporte de Telegram y la transcripción de voz pasan a `deno-utils` | espera a `agents-dsh-chat-assistant` |
 | `dedup-iswc-base` | `transversales/iswc-base` | el backoff con `Retry-After` y la escritura atómica pasan a `deno-utils` (las fechas y los números se quedan en iswc-base) | espera a `agents-iswc-base` |
