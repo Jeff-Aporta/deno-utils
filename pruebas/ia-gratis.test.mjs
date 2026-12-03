@@ -64,6 +64,26 @@ test('las llaves también salen de los ficheros que declara el consumidor', () =
   assert.ok(l.openrouter.includes('or_json'));
 });
 
+test('de un JSON de secretos solo se toman las llaves (ni la URL, ni los modelos, ni las notas)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'deno-utils-'));
+  const secrets = join(dir, 'secrets.json');
+  writeFileSync(secrets, JSON.stringify({
+    cuenta: {
+      openrouter: {
+        apiKey: 'sk-or-buena',
+        baseURL: 'https://openrouter.ai/api/v1',
+        modeloPreferido: 'nvidia/nemotron:free',
+        modelosGratis: ['a/free:free', 'b/free:free'],
+        nota: 'la llave de arriba es la buena',
+      },
+      groq: { apiKeys: ['gsk-buena', 'gsk-otra'], nota: 'rotan entre las dos' },
+    },
+  }));
+  const l = llaves({ entorno: {}, archivos: [secrets] });
+  assert.deepEqual(l.openrouter, ['sk-or-buena'], 'la URL, los modelos y la nota no son llaves');
+  assert.deepEqual(l.groq.sort(), ['gsk-buena', 'gsk-otra']);
+});
+
 test('las rutas combinan llaves y modelos, y OpenRouter solo entra con modelos :free', () => {
   const r = rutas({ entorno: { GROQ_API_KEY: 'gsk_a', OPENROUTER_API_KEY: 'or_a' }, modelosOpenRouter: ['x/pago', 'y:free'] });
   const or = r.filter((p) => p.prov === 'openrouter');

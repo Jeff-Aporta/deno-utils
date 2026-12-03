@@ -9,8 +9,10 @@
 //
 // Ficheros (rutas que decide el consumidor, nunca fijas aquí):
 //   archivos → ficheros .env (KEY=VALUE) o JSON de secretos; se detectan solos.
-//   En un JSON de secretos, cualquier propiedad cuyo CAMINO contenga «groq» aporta llaves de Groq
-//   y cualquier propiedad cuyo camino contenga «openrouter» aporta llaves de OpenRouter.
+//   En un JSON de secretos, una propiedad cuyo CAMINO contenga «groq» aporta llaves de Groq
+//   y una cuyo camino contenga «openrouter» aporta llaves de OpenRouter, PERO solo si el valor
+//   parece de verdad una credencial: la hoja se llama como una llave (apiKey, key, token…) o el
+//   valor tiene forma de token. Así no se cuelan la URL base, los ids de modelo ni las notas.
 import { readFileSync } from 'node:fs';
 
 /** Endpoint de chat completions de Groq (OpenAI-compatible). */
@@ -57,6 +59,26 @@ function desdeLista(bruto) {
 const RE_VAR = (prefijo) => new RegExp(`^${prefijo}_API_KEY(_\\d+)?$`);
 const RE_VAR_LISTA = (prefijo) => new RegExp(`^${prefijo}_API_KEYS$`);
 
+/** Una hoja cuyo nombre habla de una credencial (apiKey, key, token, clave…). */
+const RE_NOMBRE_CLAVE = /key|clave|llave|token/i;
+/** Cómo empieza una llave de cada proveedor (lo público de cada API). */
+const PREFIJOS_LLAVE = { groq: /^gsk_/i, openrouter: /^sk-or-/i };
+
+/**
+ * ¿Este valor de un JSON de secretos es una llave de verdad?
+ * Un JSON de secretos mezcla llaves con URLs, ids de modelo, notas y usuarios: si se cogía todo
+ * lo que estaba bajo «openrouter», salían 17 «llaves» que no eran llaves (401 y cabeceras rotas).
+ * Solo pasa si la hoja se llama como una credencial o si el valor tiene el prefijo del proveedor.
+ * El valor tiene que ser ASCII imprimible (una llave va en una cabecera: sin espacios ni acentos).
+ */
+export function pareceCredencial(nombreHoja, valor, prov) {
+  const v = String(valor ?? '').trim();
+  if (!v || !/^[\x21-\x7E]+$/.test(v)) return false;
+  if (v.includes('://')) return false;                       // una URL no es una llave
+  if (RE_NOMBRE_CLAVE.test(String(nombreHoja ?? ''))) return true;
+  return PREFIJOS_LLAVE[prov]?.test(v) ?? false;
+}
+
 /** Recorre un JSON y separa las cadenas que hay en caminos con «groq» / «openrouter». */
 function recolectarDeJson(nodo, camino, acc) {
   if (Array.isArray(nodo)) {
@@ -67,11 +89,12 @@ function recolectarDeJson(nodo, camino, acc) {
     for (const [k, v] of Object.entries(nodo)) recolectarDeJson(v, camino ? `${camino}.${k}` : k, acc);
     return;
   }
-  if (typeof nodo === 'string' && nodo.trim()) {
-    const c = camino.toLowerCase();
-    if (c.includes('groq')) acc.groq.add(nodo.trim());
-    else if (c.includes('openrouter')) acc.openrouter.add(nodo.trim());
-  }
+  if (typeof nodo !== 'string' || !nodo.trim()) return;
+  const c = camino.toLowerCase();
+  const prov = c.includes('groq') ? 'groq' : c.includes('openrouter') ? 'openrouter' : '';
+  if (!prov) return;
+  const hoja = camino.split('.').pop() ?? '';
+  if (pareceCredencial(hoja, nodo, prov)) acc[prov].add(nodo.trim());
 }
 
 /** Parsea un fichero .env (KEY=VALUE, admite comillas y comentarios). */
