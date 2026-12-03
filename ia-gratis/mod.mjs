@@ -126,12 +126,14 @@ export async function completarGratis(messages, opciones = {}) {
  * @param {Uint8Array|ArrayBuffer|Blob} bytes El audio.
  * @param {object} [opciones]
  * @param {string} [opciones.nombre='audio.ogg'] Nombre del fichero (Groq mira la extensión).
- * @param {string} [opciones.idioma='es']
+ * @param {string} [opciones.idioma] El idioma del audio (VACÍO = que Whisper lo detecte solo).
  * @param {string} [opciones.tipo='audio/ogg'] Tipo MIME.
  * @returns {Promise<{texto: string, _modelo: string, _llave: string}>}
  */
 export async function transcribirGratis(bytes, opciones = {}) {
-  const { nombre = 'audio.ogg', idioma = 'es', tipo = 'audio/ogg' } = opciones;
+  // El idioma es OPCIONAL: si no se dice, Whisper lo detecta solo (una nota de voz en inglés,
+  // traducida como si fuera español, salía mal).
+  const { nombre = 'audio.ogg', idioma = '', tipo = 'audio/ogg' } = opciones;
   const ctx = contexto(opciones);
   const rs = opciones.rutas ?? rutasStt({
     entorno: ctx.entorno,
@@ -148,7 +150,7 @@ export async function transcribirGratis(bytes, opciones = {}) {
     const fd = new FormData();
     fd.append('file', new Blob([bytes], { type: tipo }), nombre);
     fd.append('model', p.modelo);
-    fd.append('language', idioma);
+    if (idioma) fd.append('language', idioma);
     fd.append('response_format', 'json');
     try {
       const r = await ctx.fetch(p.url, {

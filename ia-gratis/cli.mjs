@@ -44,7 +44,7 @@ export async function transcribirFichero(archivo, opciones = {}) {
   const ext = extname(archivo).slice(1).toLowerCase();
   const r = await transcribirGratis(readFileSync(archivo), {
     nombre: basename(archivo),
-    idioma: opciones.idioma ?? 'es',
+    idioma: opciones.idioma ?? '',
     tipo: TIPOS_AUDIO[ext] ?? 'application/octet-stream',
     ...opciones,
   });
@@ -59,7 +59,7 @@ export async function main(argv = []) {
     const archivo = argv[1];
     if (!archivo) { console.error('uso: ... transcribir <archivo> [--idioma es]'); return 2; }
     const i = argv.indexOf('--idioma');
-    const r = await transcribirFichero(archivo, { idioma: i > 0 ? argv[i + 1] : 'es' });
+    const r = await transcribirFichero(archivo, { idioma: i > 0 ? argv[i + 1] : '' });
     console.log(JSON.stringify(r));
     return 0;
   }

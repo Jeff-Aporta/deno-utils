@@ -9,9 +9,9 @@
   "tasks": {
     "check": "deno check mod.mjs ia-gratis/mod.mjs ia-gratis/cli.mjs",
     "test": "deno test --allow-env --allow-read --allow-write --allow-net pruebas/",
-    "test:node": "node --test pruebas/",
+    "test:node": "node --test \"pruebas/*.test.mjs\"",
     "test:all": "deno task check && deno task test && deno task test:node",
-    "escaneo": "deno run --allow-read --allow-env agentes/scripts/escaneo-secretos.mjs",
+    "escaneo": "deno run --allow-read --allow-env agents/scripts/escaneo-secretos.mjs",
     "publicar": "deno task check && deno task test:all && deno task escaneo"
   },
   "fmt": {

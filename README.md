@@ -31,7 +31,7 @@ consumidor y en su `vendor/deno-utils/vendor.json`).
 import { completarGratis, transcribirGratis } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@<sha40>/ia-gratis/mod.mjs';
 
 const r = await completarGratis([{ role: 'user', content: 'Resume esto en JSON' }], { json: true });
-const t = await transcribirGratis(bytes, { nombre: 'nota.ogg', idioma: 'es' });
+const t = await transcribirGratis(bytes, { nombre: 'nota.ogg' });  // el idioma se detecta solo
 ```
 
 Alternativa equivalente: `https://raw.githubusercontent.com/Jeff-Aporta/deno-utils@<sha40>/ia-gratis/mod.mjs`.

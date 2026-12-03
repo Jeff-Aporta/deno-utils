@@ -13,7 +13,8 @@ no una implementación por bot.
 1. **Lenguaje (`completarGratis`)** — devuelve un objeto JSON (o texto si se pide así) usando Groq y
    OpenRouter, repartiendo la carga entre **todas** las llaves disponibles.
 2. **Voz→texto (`transcribirGratis`)** — transcribe un audio con Whisper de Groq, rotando las llaves.
-   Telegram y WhatsApp usan **exactamente esta misma función**.
+   Telegram y WhatsApp usan **exactamente esta misma función**. El idioma es **opcional**: si el consumidor
+   no lo dice, Whisper lo detecta solo (fuerzar «es» traducía mal las notas de voz en otro idioma).
 3. **Nunca se gasta saldo**: OpenRouter solo se llama con modelos cuyo id termina en `:free`. El candado está
    en el código (`esGratis`) y hay una prueba que falla si alguna vez se llamara a un modelo de pago.
 4. **Nunca se cae por una llave muerta**: una llave que da 429/402/5xx entra en enfriamiento y se salta; el
@@ -39,7 +40,7 @@ completarGratis(messages, {
 ```js
 transcribirGratis(bytes, {
   nombre: 'audio.ogg',   // Groq mira la extensión del nombre
-  idioma: 'es',
+  idioma: '',            // VACÍO = Whisper detecta el idioma solo (fuerzarlo traduce mal)
   tipo: 'audio/ogg',
   llaves, archivos, estado, fetch, espera,
 })
