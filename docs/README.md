@@ -10,7 +10,7 @@ aliases: [README, readme]
 
 Módulos ESM puros (sin dependencias npm) que funcionan **en Deno y en Node ≥ 22**, pensados para consumirse por CDN con el **SHA pinado** o para **vendorizarse** en el repo del consumidor y así man…
 
-> El estándar de esta carpeta: [estandar-homogenizacion.md](../agents/specs/estandar-homogenizacion.md).
+> El estándar de esta carpeta vive en el repo `dsh-homogenize`: `agents/specs/estandar-homogenizacion.md`.
 > Cada sección va numerada (`NN-Nombre/`); `999-Adjuntos/` es lo que no es guía de uso.
 
 ## Secciones

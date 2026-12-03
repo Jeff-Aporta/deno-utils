@@ -23,6 +23,6 @@ Módulos ESM puros (sin dependencias npm) que funcionan **en Deno y en Node ≥ 
 
 ## Qué manda
 
-- [El estándar de estructura](../../agents/specs/estandar-homogenizacion.md): `docs/`, `agents/` y `AGENTS.md`.
+- El estándar de estructura vive en el repo `dsh-homogenize` (`agents/specs/estandar-homogenizacion.md`): `docs/`, `agents/` y `AGENTS.md`.
 - [El índice de la documentación](../README.md).
 - `AGENTS.md` (en la raíz): el índice maestro, sin huérfanos.
