@@ -1,0 +1,25 @@
+{
+  "name": "@jeff-aporta/deno-utils",
+  "version": "0.1.0",
+  "exports": {
+    ".": "./mod.mjs",
+    "./ia-gratis": "./ia-gratis/mod.mjs",
+    "./ia-gratis/cli": "./ia-gratis/cli.mjs"
+  },
+  "tasks": {
+    "check": "deno check mod.mjs ia-gratis/mod.mjs ia-gratis/cli.mjs",
+    "test": "deno test --allow-env --allow-read --allow-write --allow-net pruebas/",
+    "test:node": "node --test pruebas/",
+    "test:all": "deno task check && deno task test && deno task test:node",
+    "escaneo": "deno run --allow-read --allow-env agentes/scripts/escaneo-secretos.mjs",
+    "publicar": "deno task check && deno task test:all && deno task escaneo"
+  },
+  "fmt": {
+    "lineWidth": 140,
+    "include": ["mod.mjs", "ia-gratis/", "pruebas/", "agentes/scripts/"]
+  },
+  "lint": {
+    "include": ["mod.mjs", "ia-gratis/", "pruebas/", "agentes/scripts/"]
+  },
+  "nodeModulesDir": "none"
+}

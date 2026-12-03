@@ -1,0 +1,7 @@
+# Cache del MCP serena (es de la herramienta, no del repo)
+.serena/
+# Dependencias
+node_modules/
+# Estado local del módulo (enfriamiento de llaves)
+.llaves-gratis.json
+*.tmp

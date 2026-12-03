@@ -1,0 +1,88 @@
+# deno-utils — utilidades transversales del ecosistema, en un repo PÚBLICO
+
+Módulos ESM puros (sin dependencias npm) que funcionan **en Deno y en Node ≥ 22**, pensados para consumirse
+por CDN con el **SHA pinado** o para **vendorizarse** en el repo del consumidor y así mantenerlo al día.
+
+Este repo es **público**: aquí solo hay código transversal y genérico (vale igual en el PC, en el VPS y en
+cualquier nodo nuevo). **No hay llaves, ni IPs, ni hosts, ni rutas de secretos, ni nombres de llaves**: eso
+lo pone el consumidor en su configuración local.
+
+## Qué hay
+
+| Dominio | Qué da | Módulo |
+|---|---|---|
+| `ia-gratis` | Lenguaje gratis (Groq + OpenRouter `:free`, rotando las llaves) y voz→texto (Whisper de Groq) | [`ia-gratis/mod.mjs`](ia-gratis/mod.mjs) |
+
+El índice completo de los documentos está en [`AGENTS.md`](AGENTS.md).
+
+## Consumo por CDN (SIEMPRE con el SHA pinado)
+
+```js
+// El SHA es el del commit exacto que se verificó. Nunca una rama, nunca «main».
+import { completarGratis, transcribirGratis } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@<sha40>/ia-gratis/mod.mjs';
+
+const r = await completarGratis([{ role: 'user', content: 'Resume esto en JSON' }], { json: true });
+const t = await transcribirGratis(bytes, { nombre: 'nota.ogg', idioma: 'es' });
+```
+
+Alternativa equivalente: `https://raw.githubusercontent.com/Jeff-Aporta/deno-utils@<sha40>/ia-gratis/mod.mjs`.
+
+El SHA que se está usando ahora está en [`AGENTS.md`](AGENTS.md) y en el README de cada consumidor.
+
+## Vendorizar (copiar al repo del consumidor)
+
+Para que el consumidor no dependa de la red en tiempo de ejecución y para que el pin quede auditado:
+
+1. Copiar el módulo a `vendor/deno-utils/` del repo del consumidor.
+2. Escribir `vendor/deno-utils/vendor.json` con el repo y el SHA:
+
+```json
+{
+  "repo": "Jeff-Aporta/deno-utils",
+  "sha": "<sha40>",
+  "modulo": "ia-gratis",
+  "actualizado": "<AAAA-MM-DD>"
+}
+```
+
+3. Importar desde la copia local: `import { completarGratis } from '../vendor/deno-utils/ia-gratis/mod.mjs';`
+
+El runbook para actualizar el pin está en [`agents/runbooks/actualizar-pin.md`](agents/runbooks/actualizar-pin.md).
+
+## El contrato de las llaves (lo pone el consumidor)
+
+El módulo **no conoce ninguna ruta ni ningún nombre de llave**. Las llaves llegan por:
+
+| Dónde | Cómo |
+|---|---|
+| Entorno | `GROQ_API_KEY`, `GROQ_API_KEY_1..N`, `GROQ_API_KEYS` (lista separada por comas), `OPENROUTER_API_KEY`, `OPENROUTER_API_KEY_1..N`, `OPENROUTER_API_KEYS` |
+| Ficheros | `archivos: ['/ruta/a/llaves.env', '/ruta/a/secrets.json']` en la llamada, o la variable de entorno `IA_GRATIS_ARCHIVOS` (separados por `;`) |
+| Directo | `llaves: { groq: [...], openrouter: [...] }` en la llamada |
+
+Un fichero `.env` se parsea como `CLAVE=valor`. Un fichero JSON de secretos se recorre por el **nombre de la
+propiedad**: cualquier camino que contenga `groq` aporta llaves de Groq y cualquier camino que contenga
+`openrouter` aporta llaves de OpenRouter.
+
+El **estado de enfriamiento** (qué llave está en cuarentena y hasta cuándo) se puede guardar en un fichero:
+`estado: { ruta: '/ruta/estado.json' }`. Por defecto vive solo en memoria.
+
+## Reglas fijas del módulo
+
+1. **OpenRouter solo con modelos `:free`**: si el id del modelo no termina en `:free`, no se llama. El candado
+   está en el código y hay una prueba que lo comprueba.
+2. **Rotación**: round-robin entre las (llave, modelo) libres; una llave que da 429/402/5xx entra en
+   enfriamiento (`retry-after`, o 20 s → 60 s → 5 min) y se salta hasta que se enfría.
+3. **La llave nunca se escribe** en la respuesta, en los logs ni en el estado: solo su identificador corto.
+
+## Cómo se trabaja aquí
+
+```bash
+deno task check      # tipos
+deno task test       # pruebas (Deno)
+deno task test:node  # pruebas (Node ≥ 22)
+deno task test:all   # todo lo anterior
+deno task escaneo    # la puerta: nada de secretos ni de datos del sistema
+deno task publicar   # check + test:all + escaneo (lo que se ejecuta antes de cada push)
+```
+
+El escaneo de secretos es **obligatorio antes de cada push**: este repo es público.
