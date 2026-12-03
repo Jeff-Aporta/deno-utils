@@ -88,7 +88,9 @@ El módulo **no conoce ninguna ruta ni ningún nombre de llave**. Las llaves lle
 
 Un fichero `.env` se parsea como `CLAVE=valor`. Un fichero JSON de secretos se recorre por el **nombre de la
 propiedad**: cualquier camino que contenga `groq` aporta llaves de Groq y cualquier camino que contenga
-`openrouter` aporta llaves de OpenRouter.
+`openrouter` aporta llaves de OpenRouter — **pero solo si el valor es de verdad una credencial**: la hoja se
+llama como una llave (`apiKey`, `key`, `token`…) o el valor tiene el prefijo del proveedor (`gsk_…`, `sk-or-…`).
+Así la URL base, los ids de modelo y las notas del JSON **no** se cuelan como llaves.
 
 El **estado de enfriamiento** (qué llave está en cuarentena y hasta cuándo) se puede guardar en un fichero:
 `estado: { ruta: '/ruta/estado.json' }`. Por defecto vive solo en memoria.

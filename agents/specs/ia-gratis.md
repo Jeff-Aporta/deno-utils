@@ -63,7 +63,7 @@ Si ninguna ruta responde, **lanza** un error que dice qué pasó en la última (
 |---|---|
 | Entorno | `GROQ_API_KEY`, `GROQ_API_KEY_1..N`, `GROQ_API_KEYS` (comas), `OPENROUTER_API_KEY`, `OPENROUTER_API_KEY_1..N`, `OPENROUTER_API_KEYS` |
 | Ficheros `.env` | `CLAVE=valor` (admite comillas y `export`) |
-| Ficheros JSON | Se recorren por el nombre de la propiedad: un camino con `groq` da llaves de Groq, con `openrouter` de OpenRouter |
+| Ficheros JSON | Se recorren por el nombre de la propiedad: un camino con `groq` da llaves de Groq, con `openrouter` de OpenRouter. **Solo se acepta lo que parece una credencial** (la hoja se llama como una llave o el valor lleva el prefijo del proveedor): la URL base, los ids de modelo y las notas del JSON no son llaves |
 | Directo | `llaves: { groq: [...], openrouter: [...] }` |
 
 ## El CLI
@@ -76,6 +76,7 @@ node ia-gratis/cli.mjs transcribir <archivo> [--idioma es]
 ## Pruebas (sobre el QUÉ)
 
 `pruebas/ia-gratis.test.mjs` (con `fetch` simulado, sin red): las llaves salen del entorno y de los ficheros;
+de un JSON de secretos **solo se toman las llaves** (ni la URL base, ni los ids de modelo, ni las notas);
 la rotación reparte; una llave con 429 entra en enfriamiento y se salta; el candado `:free` no llama a modelos de
 pago; la transcripción manda el audio y devuelve el texto; sin llaves el error es claro.
 
