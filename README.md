@@ -20,7 +20,7 @@ El índice completo de los documentos está en [`AGENTS.md`](AGENTS.md).
 
 ## El pin que se está usando ahora
 
-**`a6fc9bc3ec64022efee343aca94b94540455c0a3`** — el commit verificado del módulo `ia-gratis` que consumen los
+**`4f5883776a726c9798ee1803eaf58fa5c5860403`** — el commit verificado del módulo `ia-gratis` que consumen los
 repos. Para el resto de dominios, el SHA es el del commit donde se publicaron (está en el `AGENTS.md` del
 consumidor y en su `vendor/deno-utils/vendor.json`).
 

@@ -34,6 +34,7 @@ utilidades que **elimine redundancias y duplicados entre repos**, con **un solo 
 |---|---|
 | [`agents/runbooks/actualizar-pin.md`](agents/runbooks/actualizar-pin.md) | Subir el pin de deno-utils en un repo consumidor (vendorizar, probar, commit, push, VPS) |
 | [`agents/runbooks/publicar-version.md`](agents/runbooks/publicar-version.md) | Publicar una versión nueva: puerta de calidad, push, SHA en los sitios donde se lee y aviso a los consumidores |
+| [`agents/runbooks/stt-consumidores.md`](agents/runbooks/stt-consumidores.md) | Los dos bots que transcriben notas de voz (WhatsApp y Telegram) con ESTA MISMA función: ver el pin de cada uno, vendorizar el módulo nuevo en los dos, el gate de cada bot y la comprobación de que los dos usan el MISMO SHA |
 
 ## Estructura
 
@@ -55,6 +56,12 @@ deno-utils/
     scripts/                  → escaneo de secretos, vendorizar, pin
   pruebas/                    → pruebas sobre el QUÉ
 ```
+
+## El pin que se está usando
+
+| Módulo | SHA |
+|---|---|
+| `ia-gratis` | `4f5883776a726c9798ee1803eaf58fa5c5860403` |
 
 ## Cómo se trabaja aquí
 
