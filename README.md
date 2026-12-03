@@ -20,7 +20,7 @@ El índice completo de los documentos está en [`AGENTS.md`](AGENTS.md).
 
 ## El pin que se está usando ahora
 
-**`8d432a27f6f829c5d5112c7e82e078d9ce241543`** — el commit verificado del módulo `ia-gratis` (la última vez que
+**`58ed5eeb3592c92f2798fd8b5402163fd5c0a44b`** — el commit verificado del módulo `ia-gratis` (la última vez que
 el módulo cambió).
 
 El pin de un módulo es **el commit donde ese módulo cambió por última vez**: un commit posterior que solo toque
@@ -30,7 +30,7 @@ en su `vendor/deno-utils/vendor.json` y en su `AGENTS.md`.
 
 | Consumidor | Módulos | SHA que lleva |
 |---|---|---|
-| Las herramientas del gestor (el envoltorio de las llaves) | `ia-gratis` | `8d432a2…` |
+| Las herramientas del gestor (el envoltorio de las llaves) | `ia-gratis` | `58ed5eeb…` |
 | El bot de WhatsApp | `ia-gratis`, `reintentos` | `324c833…` (módulo sin cambios desde entonces) |
 | El bot de Telegram | `ia-gratis` | lo pone su encargo (mismo módulo, mismo contrato) |
 

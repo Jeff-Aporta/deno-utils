@@ -78,7 +78,7 @@ deno-utils/
 
 | Módulo | SHA |
 |---|---|
-| `ia-gratis` | `8d432a27f6f829c5d5112c7e82e078d9ce241543` |
+| `ia-gratis` | `58ed5eeb3592c92f2798fd8b5402163fd5c0a44b` |
 
 > El SHA de un módulo es **el commit donde ese módulo cambió por última vez**: un commit posterior que solo
 > toque otros módulos (o la documentación) deja el módulo byte a byte igual, así que el pin sigue valiendo.
