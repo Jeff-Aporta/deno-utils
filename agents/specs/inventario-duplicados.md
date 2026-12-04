@@ -38,7 +38,7 @@ no fusionar cambios entre encargos):
 |---|---|---|
 | `dedup-crm` | `projs/crm` | el cliente Groq/OpenRouter y el STT pasan a `deno-utils/ia-gratis` (lo de DeepSeek de pago se queda) | espera a `agents-crm` |
 | `dedup-whatsapp-bot` | `transversales/whatsapp-bot` | el parser de `.env` (duplicado dentro del repo) y el reintento con `Retry-After` pasan a `deno-utils` | **hecho** (3-dic-2026): vendoriza `ia-gratis` y `reintentos` con el pin `324c833`; el STT ya venía del módulo compartido |
-| `dedup-dsh-telegram` | `~/.dsh/repos/dsh-telegram` | el transporte de Telegram (idéntico al de chat-assistant) pasa a `deno-utils` | espera a `agents-dsh-telegram` y a `stt-telegram` |
+| `dedup-dsh-telegram` | `~/.dsh/repos/dsh-telegram` | el transporte de Telegram (idéntico al de chat-assistant) pasa a `deno-utils` | **hecho** (3-dic-2026): `dsh-telegram` y `dsh-chat-assistant` son **el MISMO repo** (en GitHub, `dsh-telegram` redirige a `dsh-chat-assistant`: el mismo `id`), así que el transporte lo quita `dedup-dsh-chat-assistant` y **no hay copia que borrar dos veces** |
 | `dedup-dsh-chat-assistant` | `~/.dsh/repos/dsh-chat-assistant` | el transporte de Telegram y la transcripción de voz pasan a `deno-utils` | **hecho** (3-dic-2026): borra su copia del transporte (`mensaje/transportes/tg.mjs`) y usa el módulo compartido vendorizado y pineado (`telegram`, `ia-gratis`, `reintentos` @ `aded3a7`); la transcripción de voz ya venía de la función compartida |
 | `dedup-iswc-base` | `transversales/iswc-base` | el backoff con `Retry-After` y la escritura atómica pasan a `deno-utils` (las fechas y los números se quedan en iswc-base) | espera a `agents-iswc-base` |
 
@@ -49,11 +49,11 @@ Además, los dos bots de STT (`stt-whatsapp` y `stt-telegram`) consumen `ia-grat
 
 | Bot | Qué usa | Estado |
 |---|---|---|
-| WhatsApp | `vendor/deno-utils/ia-gratis/mod.mjs` → `transcribirGratis` (el módulo público, pin `324c833`) | **hecho**: el bot descarga el medio, transcribe, guarda la transcripción en el historial y contesta con lo que oyó (con runbook y ronda de ensayos propios) |
+| WhatsApp | `vendor/deno-utils/ia-gratis/mod.mjs` → `transcribirGratis` (el módulo público, pin `58ed5ee`) | **hecho**: el bot descarga el medio, transcribe, guarda la transcripción en el historial y contesta con lo que oyó (con runbook y ronda de ensayos propios) |
 | Telegram | `vendor/deno-utils/ia-gratis/mod.mjs` → `transcribirGratis` (el mismo módulo) | **hecho** (3-dic-2026): el bot de Telegram (`muestralo-tg`) vendoriza `ia-gratis` y transcribe con `transcribirGratis` (la misma función que el de WhatsApp) |
 
-Mientras el bot de Telegram no vendorice el módulo, los dos no llevan (por construcción) el mismo SHA: el
-runbook `stt-consumidores` dice cómo igualarlos.
+Los dos bots llevan el **mismo pin** (`58ed5ee`, el commit donde `ia-gratis` cambió por última vez), así que son
+literalmente la misma función: el runbook `stt-consumidores` dice cómo igualarlos si uno se mueve.
 
 ## Reglas para no volver a duplicar
 
@@ -65,3 +65,8 @@ runbook `stt-consumidores` dice cómo igualarlos.
 4. Si es **de un nodo** (su config, sus rutas, sus llaves): se queda en su repo, leyendo de su config local.
 5. **Un repo público no lleva datos del sistema**: ni IPs, ni hosts, ni rutas de secretos, ni nombres de
    llaves. Eso entra por la config local de cada nodo. El escaneo de secretos lo comprueba antes de cada push.
+6. **Antes de duplicar trabajo, mira el `id` del repo en GitHub**: si un encargo nombra un repo que parece
+   la copia de otro, se compara el `id` (`gh api repos/<dueño>/<repo> --jq .id`). Si los dos dan el **mismo
+   `id`**, es **el mismo repo renombrado** (GitHub redirige el nombre viejo): hay **una sola** implementación
+   y el trabajo puede estar ya hecho en `main`. Se trae `main`, se verifica y **no se vuelve a escribir lo
+   mismo** (ni a abrir un encargo que ya está cerrado).
