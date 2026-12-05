@@ -7,8 +7,8 @@ verificada en el repo del consumidor, dejando registrado el SHA que se usa.
 
 | PC | VPS |
 |---|---|
-| `~/.dsh/repos/deno-utils` (este repo) | este repo no se despliega en el VPS (es una librería) |
-| `~/.dsh/repos/<consumidor>` | `/opt/<repo-consumidor>` |
+| `D:/VPS/transversales/deno-utils` (este repo) | este repo no se despliega en el VPS (es una librería) |
+| `D:/VPS/transversales/<consumidor>` | `/opt/<repo-consumidor>` |
 
 > Este repo es público: aquí no se escriben rutas absolutas de ninguna máquina. `<consumidor>` es el repo que
 > vendoriza el módulo; cada consumidor tiene su ruta real en su propia configuración.
@@ -18,7 +18,7 @@ verificada en el repo del consumidor, dejando registrado el SHA que se usa.
 1. **Saber el SHA nuevo.** Es el commit del repo público que se quiere usar.
 
    ```bash
-   git -C ~/.dsh/repos/deno-utils log --oneline -n 5
+   git -C D:/VPS/transversales/deno-utils log --oneline -n 5
    ```
 
    - Verifica: el SHA tiene 40 caracteres en hexadecimal.

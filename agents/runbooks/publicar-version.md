@@ -7,7 +7,7 @@ consumidores la puedan pinar.
 
 | PC | VPS |
 |---|---|
-| `~/.dsh/repos/deno-utils` (este repo) | este repo no se despliega en el VPS (es una librería) |
+| `D:/VPS/transversales/deno-utils` (este repo) | este repo no se despliega en el VPS (es una librería) |
 
 > Este repo es público: aquí no se escriben rutas absolutas de ninguna máquina.
 
