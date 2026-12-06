@@ -7,7 +7,7 @@ verificada en el repo del consumidor, dejando registrado el SHA que se usa.
 
 | PC | VPS |
 |---|---|
-| `D:/VPS/transversales/deno-utils` (este repo) | este repo no se despliega en el VPS (es una librería) |
+| `D:/VPS/transversales/dsh-full/agentes/deno-utils` (este repo) | este repo no se despliega en el VPS (es una librería) |
 | `D:/VPS/transversales/<consumidor>` | `/opt/<repo-consumidor>` |
 
 > Este repo es público: aquí no se escriben rutas absolutas de ninguna máquina. `<consumidor>` es el repo que
@@ -18,7 +18,7 @@ verificada en el repo del consumidor, dejando registrado el SHA que se usa.
 1. **Saber el SHA nuevo.** Es el commit del repo público que se quiere usar.
 
    ```bash
-   git -C D:/VPS/transversales/deno-utils log --oneline -n 5
+   git -C D:/VPS/transversales/dsh-full/agentes/deno-utils log --oneline -n 5
    ```
 
    - Verifica: el SHA tiene 40 caracteres en hexadecimal.
