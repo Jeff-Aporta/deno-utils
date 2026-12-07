@@ -23,3 +23,6 @@ export function firmarDescarga(secreto: string, id: string, exp: number): Promis
 export function verificarDescarga(secreto: string, id: string, exp: number, firma: string): Promise<boolean> {
   return verificarHmac(secreto, `${id}|${exp}`, firma);
 }
+
+/** Los tipos del almacén (compatibilidad: en DER vivían en este fichero). */
+export type { AlmacenFicheros, MetadatosFichero } from "./schemas.ts";

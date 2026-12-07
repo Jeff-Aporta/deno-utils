@@ -175,3 +175,6 @@ function mensajeDe(evento: Record<string, unknown>): Record<string, unknown> {
   const m = evento["mensaje"];
   return m && typeof m === "object" ? (m as Record<string, unknown>) : {};
 }
+
+/** El tipo del socket de la sala (compatibilidad: en DER lo exportaba este fichero). */
+export type { SocketSala } from "./schemas.ts";
