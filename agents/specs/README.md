@@ -12,6 +12,10 @@ Las **specs** describen el QUÉ: el comportamiento observable, los contratos y l
 
 > El estándar completo: [estandar-homogenizacion.md](../specs/estandar-homogenizacion.md).
 
-## Pendiente
+## Los specs
 
-Aún no hay nada aquí. Cuando se escriba un spec, se añade a esta tabla y al `AGENTS.md`.
+| Spec | Para qué |
+|---|---|
+| [ia-gratis.md](ia-gratis.md) | Una sola implementación de lenguaje gratis y voz→texto para todo el ecosistema. |
+| [inventario-duplicados.md](inventario-duplicados.md) | Uno por repo que tiene la utilidad duplicada. |
+| [canal-plugins.md](canal-plugins.md) | Los plugins del canal de bots (`canal` y `canal-vps`): tablas, contrato, MCP y migración. |

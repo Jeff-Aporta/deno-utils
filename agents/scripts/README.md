@@ -12,6 +12,11 @@ Los **scripts** son las herramientas: escaneos, verificadores y pins. Con `--ayu
 
 > El estándar completo: [estandar-homogenizacion.md](../specs/estandar-homogenizacion.md).
 
-## Pendiente
+## Los scripts
 
-Aún no hay nada aquí. Cuando se escriba un script, se añade a esta tabla y al `AGENTS.md`.
+| Script | Para qué |
+|---|---|
+| [escaneo-secretos.mjs](escaneo-secretos.mjs) | La puerta obligatoria antes de cada push: este repo es PÚBLICO y no puede tener llaves, IPs ni rutas del sistema. |
+| [pin.mjs](pin.mjs) | Fija (o consulta) el SHA pineado de un módulo. |
+| [vendorizar.mjs](vendorizar.mjs) | Vendoriza un módulo en el repo del consumidor. |
+| [migrar-canal.ts](migrar-canal.ts) | La migración de las tablas del canal (renombres idempotentes, estado previo registrado y reversión). |

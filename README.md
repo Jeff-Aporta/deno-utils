@@ -15,8 +15,24 @@ lo pone el consumidor en su configuración local.
 | `reintentos` | Reintentar una operación que puede fallar (espera creciente, azar y `Retry-After`) | [`reintentos/reintentar.mjs`](reintentos/reintentar.mjs) |
 | `ficheros` | Escribir un fichero sin dejar nunca uno a medias (`.tmp` + renombrar) | [`ficheros/atomico.mjs`](ficheros/atomico.mjs) |
 | `telegram` | El transporte de Telegram (la Bot API): enviar (troceado y con reintentos), editar, borrar y llamar a un método cualquiera | [`telegram/enviar.mjs`](telegram/enviar.mjs) |
+| `plugins/canal` | El plugin **de referencia** del canal de bots (mensajes con historial de versiones, reacciones y adjuntos) sobre DER | [`plugins/canal/index.ts`](plugins/canal/index.ts) |
+| `plugins/canal-vps` | El plugin **canónico** del canal de bots: el esquema y el protocolo del Worker `estudio-canal` (tablas `canal_*`) sobre DER | [`plugins/canal-vps/index.ts`](plugins/canal-vps/index.ts) |
 
 El índice completo de los documentos está en [`AGENTS.md`](AGENTS.md).
+
+### Los plugins de DER (una zona aparte)
+
+Los módulos de arriba son ESM puros (Deno y Node ≥ 22, sin dependencias npm). La carpeta [`plugins/`](plugins/) es
+otra cosa: son **plugins de DER** (el motor de entidades y controllers REST), escritos en TypeScript, que dependen de
+DER con el **SHA pineado**. Se consumen por CDN con el SHA de este repo:
+
+```ts
+import { canalVpsPlugin } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@<sha40>/plugins/canal-vps/index.ts";
+```
+
+Lo que es de una máquina (el disco de los ficheros, el secreto del JWT, el hostname del túnel) lo pone el
+**consumidor** en su configuración local: aquí no hay llaves, ni IPs, ni hosts, ni rutas del sistema
+(`deno task escaneo` lo comprueba antes de cada push).
 
 ## El pin que se está usando ahora
 

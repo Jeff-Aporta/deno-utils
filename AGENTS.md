@@ -39,18 +39,21 @@ Módulos ESM puros (sin dependencias npm) que funcionan **en Deno y en Node ≥ 
 | [agents/runbooks/rutas-canonicas-en-repo-publico.md](agents/runbooks/rutas-canonicas-en-repo-publico.md) | **Objetivo**: cuando cambien las rutas de los repos del estudio, dejar las referencias de los documentos al día **sin filtrar la máquina** (este repo es público) y con la puerta en verde. |
 | [agents/runbooks/stt-consumidores.md](agents/runbooks/stt-consumidores.md) | **Objetivo**: que el bot de WhatsApp y el de Telegram **transcriban las notas de voz con la MISMA función** (`transcribirGratis` de este repo) y que ambos usen **el mismo SHA pinado**. Nada de una… |
 | [agents/scripts/README.md](agents/scripts/README.md) | Los **scripts** son las herramientas: escaneos, verificadores y pins. Con `--ayuda`, salida JSON y códigos 0/1/2. |
+| [agents/scripts/migrar-canal.ts](agents/scripts/migrar-canal.ts) | La migración de las tablas del canal: aplica los renombres (idempotentes), registra el estado previo y puede revertirlos. |
 | [agents/specs/README.md](agents/specs/README.md) | Las **specs** describen el QUÉ: el comportamiento observable, los contratos y los criterios de aceptación. Sobreviven a los refactors. |
 | [agents/specs/ia-gratis.md](agents/specs/ia-gratis.md) | Una sola implementación de **lenguaje gratis** y **voz→texto gratis** que usen todos los sistemas del ecosistema (bots de Telegram, bot de WhatsApp, CRM, resúmenes, informes). Es la MISMA función e… |
 | [agents/specs/inventario-duplicados.md](agents/specs/inventario-duplicados.md) | Uno por repo que tiene la utilidad duplicada. **Cada uno espera al encargo `agents-<repo>`** de su repo (para no fusionar cambios entre encargos): |
+| [agents/specs/canal-plugins.md](agents/specs/canal-plugins.md) | Los plugins del canal de bots (`canal` y `canal-vps`): las tablas, el contrato, el MCP y la migración. |
 
 ## Estructura
 
 ```
 deno-utils/
   agents/  (3 entradas)
-  docs/  (5 entradas)
+  docs/  (6 entradas)
   ficheros/  (1 entradas)
   ia-gratis/  (4 entradas)
+  plugins/  (2 entradas) los plugins de DER (TypeScript): `canal` (referencia) y `canal-vps` (canónico)
   pruebas/  (4 entradas)
   reintentos/  (1 entradas)
   telegram/  (1 entradas)
