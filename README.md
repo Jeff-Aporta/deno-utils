@@ -50,6 +50,7 @@ en su `vendor/deno-utils/vendor.json` y en su `AGENTS.md`.
 | El bot de WhatsApp | `ia-gratis`, `reintentos` | `324c833…` (módulo sin cambios desde entonces) |
 | El bot de Telegram | `ia-gratis` | lo pone su encargo (mismo módulo, mismo contrato) |
 | El perfil del bot de chat (el bus de mensajería) | `telegram`, `ia-gratis`, `reintentos` | `aded3a7f…` (el commit donde `telegram/` cambió por última vez) |
+| El servicio del canal (el del estudio) | `plugins/canal-vps` | `b761c5b…` (plugin `canal-vps/`) |
 
 Para el resto de dominios, el SHA es el del commit donde se publicaron.
 
