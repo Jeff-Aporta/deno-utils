@@ -8,7 +8,7 @@ por repo), sin que dos encargos toquen el mismo repo a la vez.
 
 | Qué | Dónde |
 |---|---|
-| Este repo (la fuente) | `D:/VPS/transversales/dsh-full/agentes/deno-utils` |
+| Este repo (la fuente) | el clon local de este repo (`dsh-full/agentes/deno-utils`) |
 | La herramienta que vendoriza | `agents/scripts/vendorizar.mjs` (de este repo) |
 | El script que escanea secretos | `agents/scripts/escaneo-secretos.mjs` (de este repo) |
 | Los consumidores | el repo que la usa (cada uno con su `vendor/deno-utils/vendor.json`) |

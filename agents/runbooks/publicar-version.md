@@ -7,7 +7,7 @@ consumidores la puedan pinar.
 
 | PC | VPS |
 |---|---|
-| `D:/VPS/transversales/dsh-full/agentes/deno-utils` (este repo) | este repo no se despliega en el VPS (es una librería) |
+| el clon local de este repo (`dsh-full/agentes/deno-utils`) | este repo no se despliega en el VPS (es una librería) |
 
 > Este repo es público: aquí no se escriben rutas absolutas de ninguna máquina.
 
