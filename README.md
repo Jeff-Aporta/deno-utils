@@ -50,7 +50,7 @@ en su `vendor/deno-utils/vendor.json` y en su `AGENTS.md`.
 | El bot de WhatsApp | `ia-gratis`, `reintentos` | `324c833…` (módulo sin cambios desde entonces) |
 | El bot de Telegram | `ia-gratis` | lo pone su encargo (mismo módulo, mismo contrato) |
 | El perfil del bot de chat (el bus de mensajería) | `telegram`, `ia-gratis`, `reintentos` | `aded3a7f…` (el commit donde `telegram/` cambió por última vez) |
-| El servicio del canal (el del estudio) | `plugins/canal-vps` | `b761c5b…` (plugin `canal-vps/`) |
+| El servicio del canal (el del estudio) | `plugins/canal-vps` | `b761c5b…` (el commit donde `plugins/canal-vps/` cambió por última vez; `plugins/canal/` cambió en `7139037…`) |
 
 Para el resto de dominios, el SHA es el del commit donde se publicaron.
 
@@ -128,6 +128,7 @@ El **estado de enfriamiento** (qué llave está en cuarentena y hasta cuándo) s
 ```bash
 deno task check      # tipos
 deno task test       # pruebas (Deno)
+deno task test:plugins # pruebas de los plugins de DER (Deno)
 deno task test:node  # pruebas (Node ≥ 22)
 deno task test:all   # todo lo anterior
 deno task escaneo    # la puerta: nada de secretos ni de datos del sistema
@@ -135,3 +136,8 @@ deno task publicar   # check + test:all + escaneo (lo que se ejecuta antes de ca
 ```
 
 El escaneo de secretos es **obligatorio antes de cada push**: este repo es público.
+
+Las herramientas viven en [`agents/scripts/`](agents/scripts/README.md): `escaneo-secretos.mjs`, `pin.mjs`
+(fija o consulta el SHA de un módulo), `vendorizar.mjs` y `migrar-canal.ts` (la migración de las tablas del canal,
+con reversión). Los runbooks y las specs están en [`agents/runbooks/`](agents/runbooks/README.md) y
+[`agents/specs/`](agents/specs/README.md).
