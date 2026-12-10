@@ -296,8 +296,12 @@ async function llama({
             if (k === campoArchivo) continue;
             fd.set(k, typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v));
           }
-          fd.set(campoArchivo, await blobDe(archivo));
-          fd.set('filename', nombreDe(archivo));
+          // El fichero va CON SU NOMBRE: Telegram muestra el nombre que viene en la parte del multipart.
+          // Sin el (un Blob suelto), el cliente ve "blob" en vez de "factura.pdf".
+          const blob = await blobDe(archivo);
+          const nombre = nombreDe(archivo);
+          fd.set(campoArchivo, new File([blob], nombre, { type: blob.type || mimeDe(archivo) }), nombre);
+          fd.set('filename', nombre);
           respuesta = await fetchFn(`${apiBase}/bot${token}/${metodo}`, {
             method: 'POST', body: fd, signal: AbortSignal.timeout(TIMEOUT_MS),
           });

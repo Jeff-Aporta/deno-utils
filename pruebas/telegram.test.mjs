@@ -102,6 +102,8 @@ test('un fichero local se sube al canal (multipart)', async () => {
     assert.match(f.llamadas[0].url, /\/sendDocument$/);
     assert.ok(f.llamadas[0].op.body instanceof FormData, 'la subida tiene que ir en multipart');
     assert.ok(f.llamadas[0].op.body.get('document'), 'el fichero no viaja en el campo `document`');
+    const parte = f.llamadas[0].op.body.get('document');
+    assert.equal(parte.name, 'factura.pdf', 'el fichero tiene que ir con su nombre (no "blob")');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
