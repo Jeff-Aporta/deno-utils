@@ -109,9 +109,9 @@ export async function publicar(puerto: CanalPuerto, entrada: unknown, autor: str
 }
 
 /** Los mensajes del canal (opcionalmente del hilo) desde una marca de tiempo. */
-export async function listar(puerto: CanalPuerto, entrada: unknown): Promise<CanalMensaje[]> {
+export function listar(puerto: CanalPuerto, entrada: unknown): Promise<CanalMensaje[]> {
   const input = validado(ZListarCanal, entrada);
-  return await puerto.listarMensajes(input);
+  return puerto.listarMensajes(input);
 }
 
 /** Edita un mensaje: sólo su autor y agregando una versión (el texto anterior no se pierde). */
@@ -124,7 +124,7 @@ export async function editar(puerto: CanalPuerto, idmensaje: string, entrada: un
   await comprobarAdjuntos(puerto, adjuntos);
   const ts = versionTs(puerto, input.ts);
   const historial = anadirVersion(actual.jcontenido ?? [], input.texto, ts, adjuntos);
-  return await puerto.guardarMensaje({ ...actual, texto: input.texto, jcontenido: historial, adjuntos });
+  return puerto.guardarMensaje({ ...actual, texto: input.texto, jcontenido: historial, adjuntos });
 }
 
 /** Da de baja un mensaje (baja lógica): sólo su autor. */
@@ -132,12 +132,12 @@ export async function eliminar(puerto: CanalPuerto, idmensaje: string, autor: st
   const actual = await puerto.mensaje(idmensaje);
   if (!actual || !actual.bactivo) throw new NotFoundError("El mensaje no existe");
   if (actual.de !== autor) throw new ValidationError("Sólo el autor puede eliminar el mensaje");
-  return await puerto.guardarMensaje({ ...actual, bactivo: false });
+  return puerto.guardarMensaje({ ...actual, bactivo: false });
 }
 
 /** Las reacciones de un mensaje. */
-export async function reacciones(puerto: CanalPuerto, idmensaje: string): Promise<CanalReaccion[]> {
-  return await puerto.reacciones(idmensaje);
+export function reacciones(puerto: CanalPuerto, idmensaje: string): Promise<CanalReaccion[]> {
+  return puerto.reacciones(idmensaje);
 }
 
 /** Reacciona (o cambia la reacción) del bot de la sesión a un mensaje. */
@@ -145,13 +145,13 @@ export async function reaccionar(puerto: CanalPuerto, entrada: unknown, autor: s
   const input = validado(ZReaccionarCanal, entrada);
   const mensaje = await puerto.mensaje(input.idmensaje);
   if (!mensaje || !mensaje.bactivo) throw new NotFoundError("El mensaje no existe");
-  return await puerto.guardarReaccion({ idmensaje: input.idmensaje, de: autor, reaccion: input.reaccion, ts: puerto.ahora() });
+  return puerto.guardarReaccion({ idmensaje: input.idmensaje, de: autor, reaccion: input.reaccion, ts: puerto.ahora() });
 }
 
 /** Quita la reacción del bot de la sesión (`null` si no había). */
-export async function quitarReaccion(puerto: CanalPuerto, entrada: unknown, autor: string): Promise<CanalReaccion | null> {
+export function quitarReaccion(puerto: CanalPuerto, entrada: unknown, autor: string): Promise<CanalReaccion | null> {
   const input = validado(ZQuitarReaccion, entrada);
-  return await puerto.borrarReaccion(input.idmensaje, autor);
+  return puerto.borrarReaccion(input.idmensaje, autor);
 }
 
 /** Registra la ficha de un adjunto ya subido al almacén del consumidor. */
@@ -177,11 +177,11 @@ export async function registrarAdjunto(
     fhexpira: new Date(ts.getTime() + ttl * 1000),
     ts,
   };
-  return await puerto.guardarAdjunto(adjunto);
+  return puerto.guardarAdjunto(adjunto);
 }
 
 /** Los adjuntos (opcionalmente los de un mensaje). */
-export async function listarAdjuntos(puerto: CanalPuerto, entrada: unknown): Promise<CanalAdjunto[]> {
+export function listarAdjuntos(puerto: CanalPuerto, entrada: unknown): Promise<CanalAdjunto[]> {
   const input = validado(ZListarAdjuntos, entrada);
-  return await puerto.listarAdjuntos(input.idmensaje);
+  return puerto.listarAdjuntos(input.idmensaje);
 }

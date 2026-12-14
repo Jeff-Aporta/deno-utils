@@ -8,13 +8,44 @@
 //
 // QUÉ NO HACE
 //   - No decide QUÉ se reintenta (eso es regla de cada producto) ni guarda estado entre llamadas.
+//
+// Los tipos del contrato están en `schemas.ts` (aquí sólo se importan).
+// @ts-check
+/** @import { ErrorConRespuesta, OpcionesEsperarHasta, OpcionesReintentar, RespuestaConRetryAfter } from "./schemas.ts" */
 
-/** La espera por defecto. */
+/**
+ * La espera por defecto.
+ * @param {number} ms
+ * @returns {Promise<void>}
+ */
 const esperaPorDefecto = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
-/** El `Retry-After` de una respuesta (segundos o fecha HTTP), en milisegundos. */
+/**
+ * ¿Es un error (o un valor cualquiera) que lleva una respuesta?
+ * @param {unknown} valor
+ * @returns {valor is ErrorConRespuesta}
+ */
+function esErrorConRespuesta(valor) {
+  return typeof valor === "object" && valor !== null;
+}
+
+/**
+ * La respuesta que lleva el error (si la lleva).
+ * @param {unknown} error
+ * @returns {RespuestaConRetryAfter | null}
+ */
+function respuestaDe(error) {
+  if (!esErrorConRespuesta(error)) return null;
+  return error.respuesta ?? error.response ?? null;
+}
+
+/**
+ * El `Retry-After` de una respuesta (segundos o fecha HTTP), en milisegundos.
+ * @param {RespuestaConRetryAfter | null | undefined} respuesta
+ * @returns {number | null}
+ */
 export function retryAfterMs(respuesta) {
-  const bruto = respuesta?.headers?.get?.('retry-after');
+  const bruto = respuesta?.headers?.get?.("retry-after");
   if (!bruto) return null;
   const segundos = Number(bruto);
   if (Number.isFinite(segundos)) return Math.max(0, segundos * 1000);
@@ -25,36 +56,43 @@ export function retryAfterMs(respuesta) {
 
 /**
  * Ejecuta `accion` hasta que funcione o se acaben los intentos.
- * @param {Function} accion  Qué hacer en cada intento (puede ser async).
- * @param {object} [opciones]
- * @param {number} [opciones.intentos=3] Cuántos intentos en total.
- * @param {number} [opciones.esperaInicial=500] Espera antes del segundo intento (ms).
- * @param {number} [opciones.factor=2] Cuánto crece la espera cada vez.
- * @param {number} [opciones.esperaMaxima=30000] Tope de la espera (ms).
- * @param {number} [opciones.azar=0.2] Fracción de la espera que se aleja al azar (0 = sin azar).
- * @param {boolean} [opciones.respetarRetryAfter=true] Si la respuesta trae Retry-After, ese manda.
- * @param {Function} [opciones.espera] La espera (para las pruebas).
- * @param {Function} [opciones.onError] Aviso por intento fallido (intento, error).
- * @returns {Promise<*>} Lo que devuelva `accion`.
+ * @template T
+ * @param {(intento: number) => T | Promise<T>} accion  Qué hacer en cada intento (puede ser async).
+ * @param {OpcionesReintentar} [opciones]  Los tiempos, el azar y el `Retry-After`.
+ * @returns {Promise<T>} Lo que devuelva `accion`.
  */
 export async function reintentar(accion, opciones = {}) {
   const {
-    intentos = 3, esperaInicial = 500, factor = 2, esperaMaxima = 30000,
-    azar = 0.2, respetarRetryAfter = true, espera = esperaPorDefecto,
+    intentos = 3,
+    esperaInicial = 500,
+    factor = 2,
+    esperaMaxima = 30000,
+    azar = 0.2,
+    respetarRetryAfter = true,
+    espera = esperaPorDefecto,
     onError = null,
   } = opciones;
+  /** @type {unknown} */
   let ultimoError = null;
   for (let i = 0; i < Math.max(1, intentos); i++) {
     try {
-      return await accion(i);
+      // El `await` va en una línea aparte: hace falta para que el rechazo lo coja el `catch`.
+      const resultado = await accion(i);
+      return resultado;
     } catch (e) {
       ultimoError = e;
-      if (onError) { try { onError(i, e); } catch { /* el aviso no rompe el reintento */ } }
+      if (onError) {
+        try {
+          onError(i, e);
+        } catch {
+          // el aviso no rompe el reintento
+        }
+      }
       if (i >= Math.max(1, intentos) - 1) break;
       let ms = Math.min(esperaMaxima, esperaInicial * factor ** i);
       if (azar > 0) ms = Math.round(ms * (1 + (Math.random() * 2 - 1) * azar));
       if (respetarRetryAfter) {
-        const ra = retryAfterMs(e?.respuesta ?? e?.response ?? null);
+        const ra = retryAfterMs(respuestaDe(e));
         if (ra !== null) ms = Math.min(esperaMaxima, ra);
       }
       await espera(Math.max(0, ms));
@@ -65,12 +103,10 @@ export async function reintentar(accion, opciones = {}) {
 
 /**
  * Espera a que `condicion()` sea cierta (la condición puede ser async). Espera corta entre rondas.
- * @param {Function} condicion  Qué se comprueba en cada ronda.
- * @param {object} [opciones]
- * @param {number} [opciones.intentos=30] Cuántas rondas.
- * @param {number} [opciones.espera=1000] Espera entre rondas (ms).
- * @param {Function} [opciones.esperaFn] La espera (para las pruebas).
- * @returns {Promise<*>} Lo que devuelva la condición.
+ * @template T
+ * @param {(intento: number) => T | Promise<T>} condicion  Qué se comprueba en cada ronda.
+ * @param {OpcionesEsperarHasta} [opciones]  Cuántas rondas y cuánto se espera entre ellas.
+ * @returns {Promise<T | null>} Lo que devuelva la condición (`null` si se agotaron las rondas).
  */
 export async function esperarHasta(condicion, opciones = {}) {
   const { intentos = 30, espera: ms = 1000, esperaFn = esperaPorDefecto } = opciones;

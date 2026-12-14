@@ -45,6 +45,7 @@ import {
   type AlmacenFicheros,
   type Canal,
   type CanalVpsPuerto,
+  type Fila,
   LIMITE_BYTES,
   LIMITE_LISTADO,
   type ListarMensajesFiltro,
@@ -54,9 +55,6 @@ import {
   type Tunel,
   ZCanalVpsConfig,
 } from "./schemas.ts";
-
-/** Una fila del POJO (el `toJSON()` del controller). */
-type Fila = Record<string, unknown>;
 
 /** Margen de reloj (segundos): un token que acaba de caducar se acepta estos segundos. */
 const MARGEN_RELOJ_SEG = 30;

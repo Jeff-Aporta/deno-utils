@@ -108,6 +108,13 @@ export const COLUMNAS_ADJUNTOS: Record<string, ColumnaCanal> = {
 
 // ===================================================================================== tipos
 
+/**
+ * Una fila del canal tal como la da el controller: el POJO serializado (sus datos, en plano).
+ *
+ * Los valores son `unknown` a propósito: cada lector (ver `server.ts`) los estrecha con su propio tipo.
+ */
+export type FilaCanal = Record<string, unknown>;
+
 /** Configuración del canal: la vida de los adjuntos. */
 export type CanalConfig = { ttlAdjuntosSeg: number };
 

@@ -20,6 +20,7 @@ import {
   type CanalMensaje,
   type CanalPuerto,
   type CanalReaccion,
+  type FilaCanal,
   LIMITE_LISTADO,
   LIMITE_MENSAJES,
   type ListarCanalInput,
@@ -42,9 +43,6 @@ import {
 } from "./lu.ts";
 
 export * from "./index.ts";
-
-/** Una fila del canal tal como la da el controller: el POJO serializado (sus datos, en plano). */
-type FilaCanal = Record<string, unknown>;
 
 /** El texto de una fecha del POJO (es `Date` si el motor la devuelve como tal). */
 function fecha(fila: FilaCanal, campo: string): Date {
@@ -202,42 +200,42 @@ export const canalServer: ServerPluginDef = Obj.insert(canalPlugin, {
           const actual = await this.get(this.pojo({ idmensaje: m.idmensaje }), { ...ctx, include: {} });
           if (!actual) return null;
           const idmensaje = String(actual.toJSON()["idmensaje"] ?? "");
-          return await this.put(this.pojo({ idmensaje, bactivo: false }), ctx);
+          return this.put(this.pojo({ idmensaje, bactivo: false }), ctx);
         },
       },
       indexes: [{ columns: ["canal", "hilo", "ts"], name: "ix_canal_ref_mensajes_hilo_ts" }],
       paths: {
         publicar: {
           /** Publica un mensaje; el autor es el bot de la sesión. */
-          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalMensaje> {
-            return await publicar(crearPuerto(this, ctx), i.body, autorDe(ctx));
+          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalMensaje> {
+            return publicar(crearPuerto(this, ctx), i.body, autorDe(ctx));
           },
         },
         listar: {
           /** Lista los mensajes del canal (y opcionalmente del hilo) desde una marca de tiempo. */
-          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalMensaje[]> {
-            return await listar(crearPuerto(this, ctx), Object.fromEntries(i.query));
+          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalMensaje[]> {
+            return listar(crearPuerto(this, ctx), Object.fromEntries(i.query));
           },
         },
         editar: {
           /** Agrega una versión: el texto anterior nunca se pierde. */
-          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalMensaje> {
+          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalMensaje> {
             const idmensaje = String(i.pks?.[0] ?? "");
-            return await editar(crearPuerto(this, ctx), idmensaje, i.body, autorDe(ctx));
+            return editar(crearPuerto(this, ctx), idmensaje, i.body, autorDe(ctx));
           },
         },
         eliminar: {
           /** Baja lógica del mensaje. */
-          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalMensaje> {
+          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalMensaje> {
             const idmensaje = String(i.pks?.[0] ?? "");
-            return await eliminar(crearPuerto(this, ctx), idmensaje, autorDe(ctx));
+            return eliminar(crearPuerto(this, ctx), idmensaje, autorDe(ctx));
           },
         },
         reacciones: {
           /** Reacciones de un mensaje. */
-          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalReaccion[]> {
+          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalReaccion[]> {
             const idmensaje = String(i.pks?.[0] ?? "");
-            return await reacciones(crearPuerto(this, ctx), idmensaje);
+            return reacciones(crearPuerto(this, ctx), idmensaje);
           },
         },
       },
@@ -246,14 +244,14 @@ export const canalServer: ServerPluginDef = Obj.insert(canalPlugin, {
       paths: {
         reaccionar: {
           /** Reacciona o cambia la reacción del bot de la sesión. */
-          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalReaccion> {
-            return await reaccionar(crearPuerto(this, ctx), i.body, autorDe(ctx));
+          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalReaccion> {
+            return reaccionar(crearPuerto(this, ctx), i.body, autorDe(ctx));
           },
         },
         quitar: {
           /** Quita la reacción del bot de la sesión. */
-          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalReaccion | null> {
-            return await quitarReaccion(crearPuerto(this, ctx), i.body, autorDe(ctx));
+          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalReaccion | null> {
+            return quitarReaccion(crearPuerto(this, ctx), i.body, autorDe(ctx));
           },
         },
       },
@@ -262,16 +260,16 @@ export const canalServer: ServerPluginDef = Obj.insert(canalPlugin, {
       paths: {
         registrar: {
           /** Registra la ficha de un objeto ya subido al almacén del consumidor. */
-          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalAdjunto> {
+          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalAdjunto> {
             autorDe(ctx);
             const ttlSeg = (this.cfg as { ttlAdjuntosSeg?: number }).ttlAdjuntosSeg ?? TTL_ADJUNTOS_SEG;
-            return await registrarAdjunto(crearPuerto(this, ctx), i.body, ttlSeg);
+            return registrarAdjunto(crearPuerto(this, ctx), i.body, ttlSeg);
           },
         },
         listar: {
           /** Lista los adjuntos, opcionalmente los de un mensaje. */
-          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalAdjunto[]> {
-            return await listarAdjuntos(crearPuerto(this, ctx), Object.fromEntries(i.query));
+          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CanalAdjunto[]> {
+            return listarAdjuntos(crearPuerto(this, ctx), Object.fromEntries(i.query));
           },
         },
       },

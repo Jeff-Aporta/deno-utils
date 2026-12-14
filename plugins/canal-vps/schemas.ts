@@ -128,6 +128,13 @@ export const PROCEDIMIENTOS_MCP = [
  */
 export type ColumnaVps = ColumnDef & { nonNullable?: true };
 
+/**
+ * Una fila del POJO (el `toJSON()` del controller).
+ *
+ * Los valores son `unknown` a propósito: cada lector (ver `server.ts`) los estrecha con su propio tipo.
+ */
+export type Fila = Record<string, unknown>;
+
 /** Las columnas del canal. */
 export const COLUMNAS_CANALES: Record<string, ColumnaVps> = {
   canal: { type: "string", length: 60, pk, listar },

@@ -13,50 +13,75 @@
 //   y una cuyo camino contenga «openrouter» aporta llaves de OpenRouter, PERO solo si el valor
 //   parece de verdad una credencial: la hoja se llama como una llave (apiKey, key, token…) o el
 //   valor tiene forma de token. Así no se cuelan la URL base, los ids de modelo ni las notas.
-import { readFileSync } from 'node:fs';
+//
+// Los tipos del contrato están en `schemas.ts` (aquí sólo se importan).
+// @ts-check
+/** @import { Entorno, Llaves, OpcionesLlaves, OpcionesModelos, Proveedor, Ruta } from "./schemas.ts" */
+import { readFileSync } from "node:fs";
 
 /** Endpoint de chat completions de Groq (OpenAI-compatible). */
-export const URL_GROQ_CHAT = 'https://api.groq.com/openai/v1/chat/completions';
+export const URL_GROQ_CHAT = "https://api.groq.com/openai/v1/chat/completions";
 /** Endpoint de chat completions de OpenRouter (OpenAI-compatible). */
-export const URL_OPENROUTER_CHAT = 'https://openrouter.ai/api/v1/chat/completions';
+export const URL_OPENROUTER_CHAT = "https://openrouter.ai/api/v1/chat/completions";
 /** Endpoint de transcripción de Groq (Whisper). */
-export const URL_GROQ_STT = 'https://api.groq.com/openai/v1/audio/transcriptions';
+export const URL_GROQ_STT = "https://api.groq.com/openai/v1/audio/transcriptions";
 
 /** Modelos de Groq por defecto (se pueden cambiar con `GRATIS_MODELOS_GROQ`). */
-export const MODELOS_GROQ_POR_DEFECTO = ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'];
+export const MODELOS_GROQ_POR_DEFECTO = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
 /** Modelos de OpenRouter por defecto: SOLO los que terminan en `:free` (nunca se gasta saldo). */
 export const MODELOS_OPENROUTER_POR_DEFECTO = [
-  'nvidia/nemotron-3-ultra-550b-a55b:free',
-  'nvidia/nemotron-3.5-lightning:free',
-  'particle-ai/particle-1:free',
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "particle-ai/particle-1:free",
 ];
 /** Modelos de STT por defecto (Whisper de Groq). */
-export const MODELOS_STT_POR_DEFECTO = ['whisper-large-v3-turbo', 'whisper-large-v3'];
+export const MODELOS_STT_POR_DEFECTO = ["whisper-large-v3-turbo", "whisper-large-v3"];
 
-/** El candado: un modelo de OpenRouter solo es válido si su id termina en `:free`. */
-export const esGratis = (modelo) => typeof modelo === 'string' && modelo.trim().endsWith(':free');
+/**
+ * El candado: un modelo de OpenRouter solo es válido si su id termina en `:free`.
+ * @param {string} modelo  El id del modelo.
+ * @returns {boolean}
+ */
+export const esGratis = (modelo) => typeof modelo === "string" && modelo.trim().endsWith(":free");
 
 /** El entorno del proceso (Node y Deno), tolerante a que falten permisos. */
 export function entornoActual() {
   try {
-    if (typeof process !== 'undefined' && process && process.env) return process.env;
-  } catch { /* sin permiso de entorno */ }
+    if (typeof process !== "undefined" && process && process.env) return process.env;
+  } catch {
+    // sin permiso de entorno
+  }
   try {
-    if (typeof Deno !== 'undefined' && Deno?.env?.toObject) return Deno.env.toObject();
-  } catch { /* sin permiso de entorno */ }
-  return {};
+    if (typeof Deno !== "undefined" && Deno?.env?.toObject) return Deno.env.toObject();
+  } catch {
+    // sin permiso de entorno
+  }
+  return /** @type {Entorno} */ ({});
 }
 
-/** Una lista de valores separada por comas (limpia, sin vacíos). */
+/**
+ * Una lista de valores separada por comas (limpia, sin vacíos).
+ * @param {string | undefined | null} bruto
+ * @returns {string[]}
+ */
 function desdeLista(bruto) {
-  return String(bruto ?? '')
-    .split(',')
+  return String(bruto ?? "")
+    .split(",")
     .map((x) => x.trim())
     .filter(Boolean);
 }
 
-/** Los nombres de variable que aportan llaves de un proveedor (patrón común del proveedor). */
+/**
+ * Los nombres de variable que aportan llaves de un proveedor (patrón común del proveedor).
+ * @param {string} prefijo  El prefijo del proveedor (`GROQ`, `OPENROUTER`).
+ * @returns {RegExp}
+ */
 const RE_VAR = (prefijo) => new RegExp(`^${prefijo}_API_KEY(_\\d+)?$`);
+/**
+ * El nombre de la variable que trae la lista de llaves de un proveedor.
+ * @param {string} prefijo  El prefijo del proveedor.
+ * @returns {RegExp}
+ */
 const RE_VAR_LISTA = (prefijo) => new RegExp(`^${prefijo}_API_KEYS$`);
 
 /** Una hoja cuyo nombre habla de una credencial (apiKey, key, token, clave…). */
@@ -70,58 +95,86 @@ const PREFIJOS_LLAVE = { groq: /^gsk_/i, openrouter: /^sk-or-/i };
  * lo que estaba bajo «openrouter», salían 17 «llaves» que no eran llaves (401 y cabeceras rotas).
  * Solo pasa si la hoja se llama como una credencial o si el valor tiene el prefijo del proveedor.
  * El valor tiene que ser ASCII imprimible (una llave va en una cabecera: sin espacios ni acentos).
+ * @param {string} nombreHoja  El nombre de la hoja del JSON.
+ * @param {unknown} valor  El valor de la hoja.
+ * @param {Proveedor} prov  El proveedor que se está buscando.
+ * @returns {boolean}
  */
 export function pareceCredencial(nombreHoja, valor, prov) {
-  const v = String(valor ?? '').trim();
+  const v = String(valor ?? "").trim();
   if (!v || !/^[\x21-\x7E]+$/.test(v)) return false;
-  if (v.includes('://')) return false;                       // una URL no es una llave
-  if (RE_NOMBRE_CLAVE.test(String(nombreHoja ?? ''))) return true;
+  if (v.includes("://")) return false; // una URL no es una llave
+  if (RE_NOMBRE_CLAVE.test(String(nombreHoja ?? ""))) return true;
   return PREFIJOS_LLAVE[prov]?.test(v) ?? false;
 }
 
-/** Recorre un JSON y separa las cadenas que hay en caminos con «groq» / «openrouter». */
+/**
+ * Recorre un JSON y separa las cadenas que hay en caminos con «groq» / «openrouter».
+ * @param {unknown} nodo  El nodo del JSON que se recorre.
+ * @param {string} camino  El camino hasta ese nodo (los nombres de las hojas, con puntos).
+ * @param {{ groq: Set<string>, openrouter: Set<string> }} acc  Where the found keys are accumulated.
+ * @returns {void}
+ */
 function recolectarDeJson(nodo, camino, acc) {
   if (Array.isArray(nodo)) {
     for (const v of nodo) recolectarDeJson(v, camino, acc);
     return;
   }
-  if (nodo && typeof nodo === 'object') {
-    for (const [k, v] of Object.entries(nodo)) recolectarDeJson(v, camino ? `${camino}.${k}` : k, acc);
+  if (nodo && typeof nodo === "object") {
+    const hoja = /** @type {Record<string, unknown>} */ (nodo);
+    for (const [k, v] of Object.entries(hoja)) recolectarDeJson(v, camino ? `${camino}.${k}` : k, acc);
     return;
   }
-  if (typeof nodo !== 'string' || !nodo.trim()) return;
+  if (typeof nodo !== "string" || !nodo.trim()) return;
   const c = camino.toLowerCase();
-  const prov = c.includes('groq') ? 'groq' : c.includes('openrouter') ? 'openrouter' : '';
+  const prov = c.includes("groq") ? "groq" : c.includes("openrouter") ? "openrouter" : "";
   if (!prov) return;
-  const hoja = camino.split('.').pop() ?? '';
+  const hoja = camino.split(".").pop() ?? "";
   if (pareceCredencial(hoja, nodo, prov)) acc[prov].add(nodo.trim());
 }
 
-/** Parsea un fichero .env (KEY=VALUE, admite comillas y comentarios). */
+/**
+ * Parsea un fichero .env (KEY=VALUE, admite comillas y comentarios).
+ * @param {string} texto  El contenido del .env.
+ * @returns {Entorno} Las variables (sin los `=`).
+ */
 export function parsearEnv(texto) {
+  /** @type {Entorno} */
   const salida = {};
-  for (const linea of String(texto ?? '').split(/\r?\n/)) {
+  for (const linea of String(texto ?? "").split(/\r?\n/)) {
     const m = linea.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
     if (!m) continue;
-    let valor = m[2].trim();
+    const clave = m[1];
+    const bruto = m[2];
+    if (clave === undefined || bruto === undefined) continue;
+    let valor = bruto.trim();
     if ((valor.startsWith('"') && valor.endsWith('"') && valor.length > 1) || (valor.startsWith("'") && valor.endsWith("'") && valor.length > 1)) {
       valor = valor.slice(1, -1);
     } else {
-      valor = valor.replace(/\s+#.*$/, '').trim();
+      valor = valor.replace(/\s+#.*$/, "").trim();
     }
-    salida[m[1]] = valor;
+    salida[clave] = valor;
   }
   return salida;
 }
 
-/** Lectura de texto best-effort (Node y Deno: ambos aceptan `node:fs`). */
+/**
+ * Lectura de texto best-effort (Node y Deno: ambos aceptan `node:fs`).
+ * @param {string} ruta
+ * @returns {string}
+ */
 function readText(ruta) {
-  return readFileSync(ruta, 'utf8');
+  return readFileSync(ruta, "utf8");
 }
 
-/** Los ficheros que el consumidor pasa: se detectan solos (.env o JSON de secretos). */
+/**
+ * Los ficheros que el consumidor pasa: se detectan solos (.env o JSON de secretos).
+ * @param {OpcionesLlaves} [opciones]
+ * @param {Entorno} [entorno]
+ * @returns {string[]}
+ */
 export function archivosDe(opciones = {}, entorno = entornoActual()) {
-  const desdeVariable = String(entorno.IA_GRATIS_ARCHIVOS ?? '')
+  const desdeVariable = String(entorno.IA_GRATIS_ARCHIVOS ?? "")
     .split(/[;\n]/)
     .map((x) => x.trim())
     .filter(Boolean);
@@ -130,11 +183,8 @@ export function archivosDe(opciones = {}, entorno = entornoActual()) {
 
 /**
  * Las llaves disponibles, sin duplicados.
- * @param {object} [opciones]
- * @param {object} [opciones.entorno]    Variables de entorno (por defecto, las del proceso).
- * @param {string[]} [opciones.archivos] Ficheros a leer (.env o JSON de secretos; se detectan solos).
- * @param {{groq?: string[], openrouter?: string[]}} [opciones.llaves] Llaves explícitas (tienen prioridad).
- * @returns {{groq: string[], openrouter: string[]}}
+ * @param {OpcionesLlaves} [opciones]  Las llaves explícitas, los ficheros y el entorno.
+ * @returns {Llaves}
  */
 export function llaves(opciones = {}) {
   const acc = { groq: new Set(), openrouter: new Set() };
@@ -143,32 +193,46 @@ export function llaves(opciones = {}) {
 
   const entorno = { ...(opciones.entorno ?? entornoActual()) };
   for (const archivo of archivosDe(opciones, entorno)) {
-    let texto = '';
-    try { texto = readText(archivo); } catch { continue; }
+    let texto = "";
+    try {
+      texto = readText(archivo);
+    } catch {
+      continue;
+    }
     // Un JSON de secretos se reconoce por empezar por «{»: se recorre buscando groq/openrouter.
-    if (texto.trim().startsWith('{')) {
-      try { recolectarDeJson(JSON.parse(texto), '', acc); } catch { /* no es JSON válido */ }
+    if (texto.trim().startsWith("{")) {
+      try {
+        recolectarDeJson(JSON.parse(texto), "", acc);
+      } catch {
+        // no es JSON válido
+      }
       continue;
     }
     Object.assign(entorno, parsearEnv(texto));
   }
   for (const [k, v] of Object.entries(entorno)) {
     if (!v) continue;
-    if (RE_VAR('GROQ').test(k)) acc.groq.add(String(v).trim());
-    else if (RE_VAR_LISTA('GROQ').test(k)) for (const x of desdeLista(v)) acc.groq.add(x);
-    else if (RE_VAR('OPENROUTER').test(k)) acc.openrouter.add(String(v).trim());
-    else if (RE_VAR_LISTA('OPENROUTER').test(k)) for (const x of desdeLista(v)) acc.openrouter.add(x);
+    if (RE_VAR("GROQ").test(k)) acc.groq.add(String(v).trim());
+    else if (RE_VAR_LISTA("GROQ").test(k)) for (const x of desdeLista(v)) acc.groq.add(x);
+    else if (RE_VAR("OPENROUTER").test(k)) acc.openrouter.add(String(v).trim());
+    else if (RE_VAR_LISTA("OPENROUTER").test(k)) for (const x of desdeLista(v)) acc.openrouter.add(x);
   }
   return { groq: [...acc.groq].filter(Boolean), openrouter: [...acc.openrouter].filter(Boolean) };
 }
 
 /**
  * Los modelos a usar, según el entorno y el candado `:free` de OpenRouter.
- * @param {object} [entorno] Variables de entorno.
- * @param {object} [opciones] `{ modelosGroq, modelosOpenRouter, modelosStt }` para fijarlos.
+ * @param {Entorno} [entorno]  Variables de entorno.
+ * @param {OpcionesModelos} [opciones]  Los modelos a fijar.
+ * @returns {{ groq: string[], openrouter: string[], stt: string[] }}
  */
 export function modelosDe(entorno = entornoActual(), opciones = {}) {
-  const lista = (bruto) => String(bruto ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  /**
+   * Una lista de modelos separada por comas (limpia, sin vacíos).
+   * @param {string | undefined | null} bruto
+   * @returns {string[]}
+   */
+  const lista = (bruto) => String(bruto ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   const groq = opciones.modelosGroq ?? lista(entorno.GRATIS_MODELOS_GROQ);
   const or = opciones.modelosOpenRouter ?? lista(entorno.GRATIS_MODELOS_OR);
   const stt = opciones.modelosStt ?? lista(entorno.GRATIS_MODELOS_STT);
@@ -182,23 +246,35 @@ export function modelosDe(entorno = entornoActual(), opciones = {}) {
 /**
  * Todas las combinaciones (llave, modelo) disponibles, intercaladas por llave para repartir la carga.
  * OpenRouter solo entra con modelos `:free` (candado, también comprobado en la llamada).
- * @param {object} [opciones] las mismas de `llaves()`.
+ * @param {OpcionesLlaves & OpcionesModelos} [opciones]  Las mismas de `llaves()`.
+ * @returns {Ruta[]}
  */
 export function rutas(opciones = {}) {
   const { groq, openrouter } = llaves(opciones);
   const m = modelosDe(opciones.entorno ?? entornoActual(), opciones);
+  /** @type {Ruta[]} */
   const salida = [];
   const maxM = Math.max(m.groq.length, m.openrouter.length);
   for (let i = 0; i < maxM; i++) {
-    for (const k of groq) if (m.groq[i]) salida.push({ prov: 'groq', url: URL_GROQ_CHAT, key: k, modelo: m.groq[i] });
-    for (const k of openrouter) if (m.openrouter[i]) salida.push({ prov: 'openrouter', url: URL_OPENROUTER_CHAT, key: k, modelo: m.openrouter[i] });
+    for (const k of groq) {
+      const modelo = m.groq[i];
+      if (modelo) salida.push({ prov: "groq", url: URL_GROQ_CHAT, key: k, modelo });
+    }
+    for (const k of openrouter) {
+      const modelo = m.openrouter[i];
+      if (modelo) salida.push({ prov: "openrouter", url: URL_OPENROUTER_CHAT, key: k, modelo });
+    }
   }
   return salida;
 }
 
-/** Las rutas de STT (Groq Whisper): cada modelo con cada llave de Groq. */
+/**
+ * Las rutas de STT (Groq Whisper): cada modelo con cada llave de Groq.
+ * @param {OpcionesLlaves & OpcionesModelos} [opciones]  Las mismas de `llaves()`.
+ * @returns {Ruta[]}
+ */
 export function rutasStt(opciones = {}) {
   const { groq } = llaves(opciones);
   const m = modelosDe(opciones.entorno ?? entornoActual(), opciones);
-  return m.stt.flatMap((modelo) => groq.map((key) => ({ prov: 'groq', key, modelo, url: URL_GROQ_STT })));
+  return m.stt.flatMap((modelo) => groq.map((key) => ({ prov: "groq", key, modelo, url: URL_GROQ_STT })));
 }
