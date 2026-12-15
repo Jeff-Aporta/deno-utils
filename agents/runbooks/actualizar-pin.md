@@ -7,7 +7,7 @@ verificada en el repo del consumidor, dejando registrado el SHA que se usa.
 
 | PC | VPS |
 |---|---|
-| el clon local de este repo (`dsh-full/agentes/deno-utils`) | este repo no se despliega en el VPS (es una librería) |
+| el clon local de este repo (`dsh-full/agents/deno-utils`) | este repo no se despliega en el VPS (es una librería) |
 | el clon local del `<consumidor>` | `/opt/<repo-consumidor>` |
 
 > Este repo es público: aquí no se escriben rutas absolutas de ninguna máquina. `<consumidor>` es el repo que

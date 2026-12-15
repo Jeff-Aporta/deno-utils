@@ -7,7 +7,7 @@
 
 | PC | VPS |
 |---|---|
-| el clon local de este repo (`dsh-full/agentes/deno-utils`) | este repo no se despliega en el VPS (es una librería) |
+| el clon local de este repo (`dsh-full/agents/deno-utils`) | este repo no se despliega en el VPS (es una librería) |
 | el clon local del `<bot>` (el consumidor) | `/opt/<bot>` (el despliegue) |
 
 > Este repo es público: aquí no se escriben rutas absolutas de ninguna máquina. `<bot>` es el repo que

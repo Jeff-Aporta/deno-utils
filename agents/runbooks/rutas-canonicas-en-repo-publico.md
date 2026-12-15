@@ -9,7 +9,7 @@ aliases: [rutas-canonicas, repo-publico-rutas]
 # Runbook: rutas canónicas en un repo público (sin filtrar la máquina)
 
 **Objetivo**: cuando cambien las rutas de los repos del estudio (por ejemplo, al pasar de la carpeta personal de
-Dotfiles a la ruta canónica del meta-repo `dsh-full/agentes/<repo>`), dejar las referencias de los documentos **al
+Dotfiles a la ruta canónica del meta-repo `dsh-full/agents/<repo>`), dejar las referencias de los documentos **al
 día y sin filtrar la máquina**, y que la puerta del repo siga en verde.
 
 > **Este repo es PÚBLICO**: en su contenido no puede haber rutas absolutas de ninguna máquina, ni llaves, ni IPs,
@@ -31,7 +31,7 @@ público»): es **arreglar el contenido**.
 
 | Qué | Dónde |
 |---|---|
-| Este repo (la fuente) | el clon local de este repo (`dsh-full/agentes/deno-utils`) |
+| Este repo (la fuente) | el clon local de este repo (`dsh-full/agents/deno-utils`) |
 | La puerta | `agents/scripts/escaneo-secretos.mjs` (de este repo) |
 | La tarea | `deno task escaneo` · la puerta entera: `deno task publicar` |
 | La prueba que la vigila | `pruebas/escaneo.test.mjs` |
@@ -53,7 +53,7 @@ público»): es **arreglar el contenido**.
 
    | En vez de | Se escribe |
    |---|---|
-   | la ruta absoluta del clon de este repo en el PC | `dsh-full/agentes/deno-utils` (o «el clon local de este repo») |
+   | la ruta absoluta del clon de este repo en el PC | `dsh-full/agents/deno-utils` (o «el clon local de este repo») |
    | la ruta absoluta del clon de un `<consumidor>` | `<consumidor>` (o «el clon local del `<consumidor>`») |
    | la ruta del clon en la carpeta personal deDotfiles | `<repo>` |
    | la ruta del clon en la carpeta de trabajo del VPS | `<repo>` |
