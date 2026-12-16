@@ -3,10 +3,15 @@
   "version": "0.2.0",
   "exports": {
     ".": "./mod.mjs",
-    "./ia-gratis": "./ia-gratis/mod.mjs",
-    "./ia-gratis/cli": "./ia-gratis/cli.mjs",
+    "./free-ai": "./free-ai/mod.mjs",
+    "./free-ai/cli": "./free-ai/cli.mjs",
+    "./atomic": "./atomic.mjs",
+    "./retry": "./retry.mjs",
+    "./telegram": "./telegram.mjs",
     "./plugins/canal": "./plugins/canal/index.ts",
-    "./plugins/canal-vps": "./plugins/canal-vps/index.ts"
+    "./plugins/canal-vps": "./plugins/canal-vps/index.ts",
+    "./ia-gratis": "./ia-gratis/mod.mjs",
+    "./ia-gratis/cli": "./ia-gratis/cli.mjs"
   },
   "imports": {
     "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@0d7c4533de831b614c2eff66380c662530acb739/",
@@ -17,13 +22,13 @@
     "@std/assert": "jsr:@std/assert@1"
   },
   "tasks": {
-    "check": "deno check mod.mjs ia-gratis/mod.mjs ia-gratis/cli.mjs telegram/enviar.mjs reintentos/reintentar.mjs ficheros/atomico.mjs plugins/",
-    "test": "deno test --allow-env --allow-read --allow-write --allow-net pruebas/",
+    "check": "deno check mod.mjs free-ai/mod.mjs free-ai/cli.mjs telegram.mjs retry.mjs atomic.mjs ia-gratis/mod.mjs ia-gratis/cli.mjs ficheros/atomico.mjs reintentos/reintentar.mjs telegram/enviar.mjs plugins/",
+    "test": "deno test --allow-env --allow-read --allow-write --allow-net tests/",
     "test:plugins": "deno test --allow-env --allow-read --allow-write --allow-net plugins/",
-    "test:node": "node --test \"pruebas/*.test.mjs\"",
+    "test:node": "node --test \"tests/*.test.mjs\"",
     "test:all": "deno task check && deno task test && deno task test:plugins && deno task test:node",
-    "escaneo": "deno run --allow-read --allow-env agents/scripts/escaneo-secretos.mjs",
-    "publicar": "deno task check && deno task test:all && deno task escaneo"
+    "scan": "deno run --allow-read --allow-env agents/scripts/secret-scan.mjs",
+    "publish": "deno task check && deno task test:all && deno task scan"
   },
   "compilerOptions": {
     "strict": true,
@@ -38,10 +43,10 @@
   },
   "fmt": {
     "lineWidth": 140,
-    "include": ["mod.mjs", "ia-gratis/", "telegram/", "reintentos/", "ficheros/", "pruebas/", "agentes/scripts/", "plugins/"]
+    "include": ["mod.mjs", "free-ai/", "telegram.mjs", "retry.mjs", "atomic.mjs", "tests/", "agents/scripts/", "plugins/"]
   },
   "lint": {
-    "include": ["mod.mjs", "ia-gratis/", "telegram/", "reintentos/", "ficheros/", "pruebas/", "agentes/scripts/", "plugins/"]
+    "include": ["mod.mjs", "free-ai/", "telegram.mjs", "retry.mjs", "atomic.mjs", "tests/", "agents/scripts/", "plugins/"]
   },
   "nodeModulesDir": "none"
 }
