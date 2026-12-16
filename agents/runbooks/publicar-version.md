@@ -27,7 +27,7 @@ consumidores la puedan pinar.
 2. **La puerta (obligatoria, este repo es público):**
 
    ```bash
-   deno task publicar
+   deno task publish
    ```
 
    Corre `deno task check`, `deno task test:all` y el escaneo de secretos.
@@ -48,7 +48,7 @@ consumidores la puedan pinar.
 
    - `AGENTS.md` de este repo (la tabla de pins).
    - `README.md` de este repo.
-   - La skill `procedimientos-replicables` (§2, «deno-utils/ia-gratis») en `~/.claude/skills`,
+   - La skill `procedimientos-replicables` (§2, «deno-utils/free-ai») en `~/.claude/skills`,
      `~/.claude2/skills` y en el repo `dsh-agentes` (`skills/procedimientos-replicables/SKILL.md`).
 
    ```bash
@@ -67,7 +67,7 @@ consumidores la puedan pinar.
    | VPS | la carpeta de trabajo del gestor del VPS | `vendor/deno-utils/` de esa misma carpeta |
 
    ```bash
-   node agents/scripts/vendorizar.mjs <carpeta-de-trabajo> <sha40> ia-gratis
+   node agents/scripts/vendorize.mjs <carpeta-de-trabajo> <sha40> free-ai
    ```
 
    - Verifica: el envoltorio carga sin error (`node -e "import('<ruta>/llaves-gratis.mjs')"` sale sin
@@ -78,7 +78,7 @@ consumidores la puedan pinar.
    `actualizar-pin` (este repo, `agents/runbooks/actualizar-pin.md`).
 
    ```bash
-   node agents/scripts/vendorizar.mjs <carpeta-consumidor> <sha40>
+   node agents/scripts/vendorize.mjs <carpeta-consumidor> <sha40>
    ```
 
    - Verifica: `vendor/deno-utils/vendor.json` en el consumidor tiene el SHA nuevo.

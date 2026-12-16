@@ -1,7 +1,7 @@
 # Runbook: el STT compartido en los bots (WhatsApp y Telegram)
 
 **Objetivo**: que el bot de WhatsApp y el de Telegram **transcriban las notas de voz con la MISMA función**
-(`transcribirGratis` de este repo) y que ambos usen **el mismo SHA pinado**. Nada de una implementación por bot.
+(`transcribeFree` de este repo) y que ambos usen **el mismo SHA pinado**. Nada de una implementación por bot.
 
 **Rutas**
 
@@ -17,10 +17,10 @@
 
 | Consumidor | Qué consume | Dónde lo usa |
 |---|---|---|
-| Bot de WhatsApp | `vendor/deno-utils/ia-gratis/mod.mjs` | `src/stt.ts`: descarga el medio de la Graph API y transcribe |
-| Bot de Telegram | `vendor/deno-utils/ia-gratis/mod.mjs` | `src/stt.ts`: descarga la voz de Telegram y transcribe |
+| Bot de WhatsApp | `vendor/deno-utils/free-ai/mod.mjs` | `src/stt.ts`: descarga el medio de la Graph API y transcribe |
+| Bot de Telegram | `vendor/deno-utils/free-ai/mod.mjs` | `src/stt.ts`: descarga la voz de Telegram y transcribe |
 
-Los dos usan **la misma función** (`transcribirGratis`) y **el mismo SHA**: si un bot va con un SHA y el otro
+Los dos usan **la misma función** (`transcribeFree`) y **el mismo SHA**: si un bot va con un SHA y el otro
 con otro, ya no es «la misma función» (puede ser una versión distinta).
 
 ## Pasos
@@ -47,8 +47,8 @@ con otro, ya no es «la misma función» (puede ser una versión distinta).
 3. **Vendorizar el módulo nuevo en los dos bots** (copia + manifiesto con el pin):
 
    ```bash
-   node agents/scripts/vendorizar.mjs <carpeta-bot-whatsapp> <sha40>
-   node agents/scripts/vendorizar.mjs <carpeta-bot-telegram> <sha40>
+   node agents/scripts/vendorize.mjs <carpeta-bot-whatsapp> <sha40>
+   node agents/scripts/vendorize.mjs <carpeta-bot-telegram> <sha40>
    ```
 
    - Verifica: `cat <carpeta-bot>/vendor/deno-utils/vendor.json` → el `sha` es el nuevo en los dos, y el
@@ -68,7 +68,7 @@ con otro, ya no es «la misma función» (puede ser una versión distinta).
 5. **La prueba real** (un audio con voz, transcrito de verdad por Groq):
 
    ```bash
-   node ia-gratis/cli.mjs transcribir <archivo.ogg>
+   node free-ai/cli.mjs transcribir <archivo.ogg>
    ```
 
    - Verifica: el texto que dice el audio.

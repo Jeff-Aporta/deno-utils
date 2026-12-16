@@ -8,8 +8,8 @@ aliases: [plugins, plugins der]
 
 # Los plugins de DER (en `deno-utils`)
 
-La carpeta `plugins/` es una zona **aparte** de este repo: los módulos de la raíz (`ia-gratis`, `telegram`,
-`reintentos`, `ficheros`) son ESM puros que funcionan en Deno y en Node ≥ 22 sin dependencias npm; los **plugins**
+La carpeta `plugins/` es una zona **aparte** de este repo: los módulos de la raíz (`free-ai`, `telegram`,
+`reintentos`, `files`) son ESM puros que funcionan en Deno y en Node ≥ 22 sin dependencias npm; los **plugins**
 son plugins de **DER** (el motor de entidades y controllers REST), escritos en TypeScript, que dependen de DER con el
 **SHA pineado**.
 
@@ -37,4 +37,4 @@ siempre habla con la misma versión del motor.
 
 Nada de lo específico de una máquina: ni llaves, ni IPs, ni hostnames, ni rutas del sistema, ni secretos, ni nombres
 de canales reales, ni filas quemadas. Eso lo pone el **consumidor** en su configuración local (`cfg`) o en su servicio.
-El escaneo de secretos (`deno task escaneo`) lo comprueba antes de cada push.
+El escaneo de secretos (`deno task scan`) lo comprueba antes de cada push.

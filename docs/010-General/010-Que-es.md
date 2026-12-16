@@ -14,13 +14,13 @@ Módulos ESM puros (sin dependencias npm) que funcionan **en Deno y en Node ≥ 
 
 | Comando | Qué hace |
 |---|---|
-| `deno task check` | deno check mod.mjs ia-gratis/mod.mjs ia-gratis/cli.mjs |
-| `deno task test` | deno test --allow-env --allow-read --allow-write --allow-net pruebas/ |
-| `deno task test:node` | node --test "pruebas/*.test.mjs" |
+| `deno task check` | deno check mod.mjs free-ai/mod.mjs free-ai/cli.mjs |
+| `deno task test` | deno test --allow-env --allow-read --allow-write --allow-net tests/ |
+| `deno task test:node` | node --test "tests/*.test.mjs" |
 | `deno task test:plugins` | deno test --allow-env --allow-read --allow-write --allow-net plugins/ |
 | `deno task test:all` | deno task check && deno task test && deno task test:plugins && deno task test:node |
-| `deno task escaneo` | deno run --allow-read --allow-env agents/scripts/escaneo-secretos.mjs |
-| `deno task publicar` | deno task check && deno task test:all && deno task escaneo |
+| `deno task scan` | deno run --allow-read --allow-env agents/scripts/secret-scan.mjs |
+| `deno task publish` | deno task check && deno task test:all && deno task scan |
 
 ## Los plugins (una zona aparte)
 

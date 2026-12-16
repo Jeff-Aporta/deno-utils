@@ -10,7 +10,7 @@ aliases: [specs]
 
 Las **specs** describen el QUÉ: el comportamiento observable, los contratos y los criterios de aceptación. Sobreviven a los refactors.
 
-> El estándar completo: [estandar-homogenizacion.md](../specs/estandar-homogenizacion.md).
+> El estándar completo vive en el repo `dsh-homogenize`: `agents/specs/estandar-homogenizacion.md`.
 
 ## Los specs
 
