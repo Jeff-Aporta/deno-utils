@@ -114,12 +114,12 @@ export function fieldFor(type) {
  * @param {object} options
  * @param {string} options.token   El token del bot (lo pone el consumidor).
  * @param {string|number} options.chatId  El chat de destino.
- * @param {string} options.texto   El mensaje.
+ * @param {string} [options.text]   El mensaje (`texto`, alias).
  * @param {string} [options.apiBase]  La base de la API (por defecto, la de Telegram).
- * @param {number} [options.trocearMax]  Tope de cada trozo.
- * @param {number} [options.intentos=3]  Reintentos por trozo.
+ * @param {number} [options.splitMax]  Tope de cada trozo (`trocearMax`, alias).
+ * @param {number} [options.attempts=3]  Reintentos por trozo (`intentos`, alias).
  * @param {Function} [options.fetch]  El fetch (para las pruebas).
- * @returns {Promise<{ok: boolean, chunks: number, errors: string[]}>}
+ * @returns {Promise<{ok: boolean, chunks: number, errors: string[], trozos: number, errores: string[]}>}
  */
 export async function sendTelegram(options = {}) {
   const {
@@ -185,7 +185,7 @@ export async function sendTelegram(options = {}) {
  * @param {number} [options.attempts=3]  Reintentos por envío (`intentos`, alias).
  * @param {Function} [options.fetch]  El fetch (para las pruebas).
  * @param {Function} [options.wait]  La espera entre reintentos (para las pruebas) (`espera`, alias).
- * @returns {Promise<{external_id: string|null, result: object|null}>}
+ * @returns {Promise<{external_id: string|null, result: object|null, id_externo: string|null, resultado: object|null}>}
  */
 export async function sendTelegramMessage(options = {}) {
   const {

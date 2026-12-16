@@ -138,6 +138,9 @@ export function filesFrom(options = {}, env = currentEnv()) {
  * @param {object} [options.env]    Variables de entorno (por defecto, las del proceso) (`entorno`, alias).
  * @param {string[]} [options.files] Ficheros a leer (.env o JSON de secretos; se detectan solos) (`archivos`, alias).
  * @param {{groq?: string[], openrouter?: string[]}} [options.keys] Llaves explícitas (tienen prioridad) (`llaves`, alias).
+ * @param {string[]} [options.groqModels] Los modelos de Groq (`modelosGroq`, alias).
+ * @param {string[]} [options.openrouterModels] Los modelos de OpenRouter (`modelosOpenRouter`, alias).
+ * @param {string[]} [options.sttModels] Los modelos de STT (`modelosStt`, alias).
  * @returns {{groq: string[], openrouter: string[]}}
  */
 export function keys(options = {}) {

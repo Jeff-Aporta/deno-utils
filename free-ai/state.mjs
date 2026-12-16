@@ -38,6 +38,8 @@ export function inMemoryState() {
       if (data[id]) delete data[id];
     },
     isFree: (id) => (data[id]?.hasta ?? 0) < Date.now(),
+    // `libre` es el nombre viejo: sigue dos olas (el plan de idioma del 11-dic-2026).
+    libre: (id) => (data[id]?.hasta ?? 0) < Date.now(),
   };
 }
 
@@ -77,6 +79,8 @@ export function fileState(path) {
       persist();
     },
     isFree: base.isFree,
+    // `libre` es el nombre viejo: sigue dos olas (el plan de idioma del 11-dic-2026).
+    libre: base.isFree,
   };
 }
 
@@ -105,6 +109,7 @@ function adaptLegacyState(old) {
     cool: (id, ms) => old.enfriar(id, ms),
     heal: (id) => old.sana(id),
     isFree: (id) => old.libre(id),
+    libre: (id) => old.libre(id),
   };
 }
 

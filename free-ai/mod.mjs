@@ -70,17 +70,20 @@ export function asMessages(text, system = null) {
  * @param {object} [options]
  * @param {boolean} [options.json=true] Que la respuesta sea un objeto JSON.
  * @param {number} [options.maxTokens=3000]
- * @param {number} [options.temperature=0.2]
- * @param {number} [options.attempts] Cuántos intentos como máximo (por defecto, 2 por ruta).
- * @param {object[]} [options.routes] Rutas ya calculadas (para las pruebas).
- * @param {{groq?: string[], openrouter?: string[]}} [options.keys] Llaves explícitas (tienen prioridad).
- * @param {string[]} [options.files] Ficheros de llaves que decide el consumidor (.env o JSON de secretos).
- * @param {string[]} [options.groqModels] Los modelos de Groq a probar.
- * @param {string[]} [options.openrouterModels] Los modelos de OpenRouter (SOLO los `:free`).
+ * @param {number} [options.temperature=0.2] La temperatura (`temperatura`, alias).
+ * @param {number} [options.attempts] Cuántos intentos como máximo (por defecto, 2 por ruta) (`intentos`, alias).
+ * @param {object[]} [options.routes] Rutas ya calculadas (para las pruebas) (`rutas`, alias).
+ * @param {{groq?: string[], openrouter?: string[]}} [options.keys] Llaves explícitas (tienen prioridad) (`llaves`, alias).
+ * @param {string[]} [options.files] Ficheros de llaves que decide el consumidor (.env o JSON de secretos) (`archivos`, alias).
+ * @param {string[]} [options.groqModels] Los modelos de Groq a probar (`modelosGroq`, alias).
+ * @param {string[]} [options.openrouterModels] Los modelos de OpenRouter (SOLO los `:free`) (`modelosOpenRouter`, alias).
  * @param {typeof fetch} [options.fetch] El fetch (para las pruebas).
- * @param {(ms: number) => Promise<void>} [options.wait] La espera (para las pruebas).
- * @param {object} [options.state] El estado del enfriamiento ({path} en un fichero, o en memoria).
- * @param {number} [options.timeoutMs] Milisegundos del tiempo límite de la petición.
+ * @param {(ms: number) => Promise<void>} [options.wait] La espera (para las pruebas) (`espera`, alias).
+ * @param {object} [options.state] El estado del enfriamiento ({path} en un fichero, o en memoria) (`estado`, alias).
+ * @param {number} [options.timeoutMs] Milisegundos del tiempo límite de la petición (`timeout`, alias).
+ * @param {number} [options.waitMs] Qué se espera si todas las llaves están en enfriamiento (`esperaMs`, alias).
+ * @param {object} [options.env] Variables de entorno (`entorno`, alias).
+ * @param {string[]} [options.sttModels] Los modelos de STT a probar (`modelosStt`, alias).
  *
  * Durante el periodo de gracia (migración de idioma, 11-dic-2026) se aceptan también los nombres viejos:
  * `temperatura`, `intentos`, `rutas`, `llaves`, `archivos`, `modelosGroq`, `modelosOpenRouter`, `espera`,
@@ -162,18 +165,19 @@ export async function completeFree(messages, options = {}) {
  *
  * @param {Uint8Array|ArrayBuffer|Blob} bytes El audio.
  * @param {object} [options]
- * @param {string} [options.name='audio.ogg'] Nombre del fichero (Groq mira la extensión).
- * @param {string} [options.language] El idioma del audio (VACÍO = que Whisper lo detecte solo).
- * @param {string} [options.type='audio/ogg'] Tipo MIME.
- * @param {{groq?: string[], openrouter?: string[]}} [options.keys] Llaves explícitas (tienen prioridad).
- * @param {string[]} [options.files] Ficheros de llaves que decide el consumidor (.env o JSON de secretos).
- * @param {object} [options.state] El estado del enfriamiento ({path} en un fichero, o en memoria).
+ * @param {string} [options.name='audio.ogg'] Nombre del fichero (Groq mira la extensión) (`nombre`, alias).
+ * @param {string} [options.language] El idioma del audio (VACÍO = que Whisper lo detecte solo) (`idioma`, alias).
+ * @param {string} [options.type='audio/ogg'] Tipo MIME (`tipo`, alias).
+ * @param {{groq?: string[], openrouter?: string[]}} [options.keys] Llaves explícitas (tienen prioridad) (`llaves`, alias).
+ * @param {string[]} [options.files] Ficheros de llaves que decide el consumidor (.env o JSON de secretos) (`archivos`, alias).
+ * @param {object} [options.state] El estado del enfriamiento ({path} en un fichero, o en memoria) (`estado`, alias).
  * @param {typeof fetch} [options.fetch] El fetch (para las pruebas).
- * @param {(ms: number) => Promise<void>} [options.wait] La espera (para las pruebas).
- * @param {number} [options.attempts] Cuántos intentos como máximo.
- * @param {number} [options.timeoutMs] Milisegundos del tiempo límite de la petición.
- * @param {number} [options.waitMs] Qué se espera si todas las llaves están en enfriamiento.
- * @param {string[]} [options.sttModels] Los modelos de STT a probar (por defecto, los de Whisper).
+ * @param {(ms: number) => Promise<void>} [options.wait] La espera (para las pruebas) (`espera`, alias).
+ * @param {number} [options.attempts] Cuántos intentos como máximo (`intentos`, alias).
+ * @param {number} [options.timeoutMs] Milisegundos del tiempo límite de la petición (`timeout`, alias).
+ * @param {number} [options.waitMs] Qué se espera si todas las llaves están en enfriamiento (`esperaMs`, alias).
+ * @param {string[]} [options.sttModels] Los modelos de STT a probar (por defecto, los de Whisper) (`modelosStt`, alias).
+ * @param {object} [options.env] Variables de entorno (`entorno`, alias).
  *
  * Durante el periodo de gracia (migración de idioma, 11-dic-2026) se aceptan también los nombres viejos:
  * `nombre`, `idioma`, `tipo`, `llaves`, `archivos`, `estado`, `espera`, `intentos`, `timeout`, `esperaMs` y
