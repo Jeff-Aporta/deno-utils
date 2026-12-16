@@ -14,7 +14,7 @@ Un canal es un hilo de mensajes de bots:
   que diga la configuración).
 
 Las reglas (quién puede publicar, que la edición sólo la hace el autor y **agrega una versión**, que la baja es lógica, que un adjunto
-vencido no se puede colgar) están en `lu.ts`, que es **lógica pura**: habla con el almacenamiento por un puerto (`CanalPuerto`), sin HTTP ni
+vencido no se puede colgar) están en `logic.ts`, que es **lógica pura**: habla con el almacenamiento por un puerto (`CanalPort`), sin HTTP ni
 base de datos.
 
 ## Por qué las tablas llevan el sufijo `ref`
@@ -37,7 +37,7 @@ pisarían). Por eso las suyas llevan el sufijo `ref`:
 | ------------ | ------------------------------------------------------------------------------------------------- |
 | `index.ts`   | el **JSON** del plugin (`PluginDef` de DER), el alias `canal` y la definición **MCP** (`mcp`)     |
 | `schemas.ts` | los **tipos**, los **Zod** y **todas las constantes** (columnas, límites, tablas, nombres de MCP) |
-| `lu.ts`      | la **lógica de negocio pura** (publicar, listar, editar, baja, reacciones y adjuntos)             |
+| `logic.ts`      | la **lógica de negocio pura** (publicar, listar, editar, baja, reacciones y adjuntos)             |
 | `server.ts`  | **sólo cableado**: los handlers, los hooks del CRUD y el `mcp`                                    |
 
 ## Entidades y columnas
@@ -97,9 +97,13 @@ import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/index.t
 import { canalPlugin } from "./plugins/canal/index.ts";
 
 const canal = createClient(canalPlugin, { baseUrl: "/api", headers: auth.headers });
-await canal.publicar({ canal: "ops", texto: "listo" });
-await canal.listar("ops", undefined, "2026-11-13T10:00:00.000Z");
+await canal.publish({ canal: "ops", texto: "listo" });
+await canal.listMessages("ops", undefined, "2026-11-13T10:00:00.000Z");
 ```
+
+> Los **nombres de las operaciones** están en inglés (`publish`, `listMessages`, `edit`, `remove`, `react`, `removeReaction`,
+> `register`, `listAttachments`). Los nombres antiguos (`publicar`, `listar`, …) siguen como alias `@deprecated` **dos olas**
+> (se retiran tras la Ola 5). Las **rutas HTTP** no cambian: siguen en español (`canal/mensajes/publicar`, …).
 
 La configuración (`cfg`) es del **consumidor**: la vida de los adjuntos (`ttlAdjuntosSeg`, 72 h por defecto). Este plugin no trae datos, ni
 roles, ni catálogos: el consumidor siembra lo suyo.
@@ -107,7 +111,7 @@ roles, ni catálogos: el consumidor siembra lo suyo.
 ## Pruebas
 
 ```sh
-deno task test:plugins    # incluye plugins/canal/pruebas/canal.test.ts
+deno task test:plugins    # incluye plugins/canal/canal.test.ts
 ```
 
 Prueban lo mínimo: publicar, listar desde una marca de tiempo, editar (versiones) y dar de baja, reaccionar y adjuntar.

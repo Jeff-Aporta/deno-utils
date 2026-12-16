@@ -13,7 +13,7 @@ que no migra nada.
 - **adjunto**: la ficha de un fichero ya subido al almacén del consumidor, con su **caducidad**.
 - **túnel**: el hostname público de entrada, que publica el conector del túnel.
 
-La lógica (quién publica, quién edita, la caducidad, la presencia) está en `lu.ts` (**pura**: habla con el almacenamiento por un puerto, sin
+La lógica (quién publica, quién edita, la caducidad, la presencia) está en `logic.ts` (**pura**: habla con el almacenamiento por un puerto, sin
 HTTP ni base de datos); el cableado, en `server.ts`.
 
 ## Estructura
@@ -22,11 +22,11 @@ HTTP ni base de datos); el cableado, en `server.ts`.
 | -------------- | ------------------------------------------------------------------------------------------------ |
 | `index.ts`     | el **JSON** del plugin (`PluginDef`), el alias `canalVps` y la definición **MCP** (`mcp`)        |
 | `schemas.ts`   | los **tipos**, los **Zod** y **todas las constantes** (tablas, columnas, límites, nombres MCP)   |
-| `lu.ts`        | la **lógica de negocio pura** (publicar, listar, editar, baja, reacciones, presencia, caducidad) |
+| `logic.ts`        | la **lógica de negocio pura** (publicar, listar, editar, baja, reacciones, presencia, caducidad) |
 | `server.ts`    | **sólo cableado**: los handlers, la puerta del token y el `mcp`                                  |
-| `protocolo.ts` | el **catálogo del protocolo** (lo que devuelve `GET /api/protocolo`)                             |
-| `realtime.ts`  | la **sala de tiempo real** (la clase `SalaCanal`)                                                |
-| `almacen.ts`   | las **claves y firmas** de los ficheros                                                          |
+| `protocol.ts` | el **catálogo del protocolo** (lo que devuelve `GET /api/protocolo`)                             |
+| `realtime.ts`  | la **sala de tiempo real** (la clase `ChannelRoom`)                                              |
+| `store.ts`   | las **claves y firmas** de los ficheros                                                          |
 
 ## Tablas y columnas
 
@@ -93,7 +93,7 @@ reales: eso lo pone el consumidor.
 ## Pruebas
 
 ```sh
-deno task test:plugins    # incluye plugins/canal-vps/pruebas/canal-vps.test.ts
+deno task test:plugins    # incluye plugins/canal-vps/canal-vps.test.ts
 ```
 
 Prueban lo mínimo: publicar y listar, editar y dar de baja, reaccionar, el latido (presencia) y que sin token no se publica.

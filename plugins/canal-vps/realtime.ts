@@ -3,14 +3,14 @@
  * instante, los mensajes nuevos, las reacciones y el latido con la presencia.
  *
  * Es el equivalente del Durable Object `CanalRT` del Worker: mismo contrato (mismos eventos, mismos filtros) pero
- * en memoria del proceso. El plugin no sabe de WebSockets: el servicio le entrega un `SocketSala` (el `enviar` y el
+ * en memoria del proceso. El plugin no sabe de WebSockets: el servicio le entrega un `RoomSocket` (el `enviar` y el
  * `cerrar` de su socket).
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/canal.md
  */
-import { VERSION_PROTOCOLO, VIDA_HORAS } from "./protocolo.ts";
-import type { AdjuntoSocket, PresenciaSala, SalaAvisos, SocketSala } from "./schemas.ts";
+import { LIFETIME_HOURS, PROTOCOL_VERSION } from "./protocol.ts";
+import type { RoomNotices, RoomPresence, RoomSocket, SocketAttachment } from "./schemas.ts";
 
 /**
  * La sala: un conjunto de sockets, cada uno con su bot, sus canales y su filtro.
@@ -19,35 +19,35 @@ import type { AdjuntoSocket, PresenciaSala, SalaAvisos, SocketSala } from "./sch
  * - Cada mensaje nuevo se difunde a los suscritos de ese canal (y que lo quieren, segun su filtro).
  * - El bot puede pedir el latido (`{"tipo":"latido"}`) o cambiar de canales en caliente (`{"tipo":"suscribir"}`).
  */
-export class SalaCanal {
-  readonly #sockets = new Map<SocketSala, AdjuntoSocket>();
-  readonly #avisos: SalaAvisos;
+export class ChannelRoom {
+  readonly #sockets = new Map<RoomSocket, SocketAttachment>();
+  readonly #avisos: RoomNotices;
 
-  constructor(avisos: SalaAvisos = {}) {
+  constructor(avisos: RoomNotices = {}) {
     this.#avisos = avisos;
   }
 
   /** Entra un bot: se le manda el estado de la sala y se marca su presencia. */
-  async entrar(socket: SocketSala, datos: Omit<AdjuntoSocket, "desde">): Promise<void> {
-    const adjunto: AdjuntoSocket = { ...datos, desde: new Date().toISOString() };
+  async enter(socket: RoomSocket, datos: Omit<SocketAttachment, "desde">): Promise<void> {
+    const adjunto: SocketAttachment = { ...datos, desde: new Date().toISOString() };
     this.#sockets.set(socket, adjunto);
-    this.#enviar(socket, {
+    this.#send(socket, {
       tipo: "sala.estado",
       de: "sala",
       ts: new Date().toISOString(),
-      version: VERSION_PROTOCOLO,
+      version: PROTOCOL_VERSION,
       yo: datos.bot,
       nodo: datos.nodo,
       canales: datos.canales,
       filtro: datos.filtro,
-      vida_horas: VIDA_HORAS,
-      conectados: this.presencia(),
+      vida_horas: LIFETIME_HOURS,
+      conectados: this.presence(),
     });
     await this.#avisos.alEntrar?.(datos.bot, datos.canales, datos.nodo);
   }
 
   /** Sale un bot: si era el ultimo socket suyo, su presencia pasa a desconectado. */
-  async salir(socket: SocketSala): Promise<void> {
+  async leave(socket: RoomSocket): Promise<void> {
     const a = this.#sockets.get(socket);
     if (!a) return;
     this.#sockets.delete(socket);
@@ -59,7 +59,7 @@ export class SalaCanal {
   }
 
   /** Un evento del bot: el latido o el cambio de suscripcion. */
-  async evento(socket: SocketSala, datos: string): Promise<void> {
+  async event(socket: RoomSocket, datos: string): Promise<void> {
     const a = this.#sockets.get(socket);
     if (!a) return;
     if (datos.length > 64 * 1024) {
@@ -75,21 +75,21 @@ export class SalaCanal {
     }
     const tipo = String(ev["tipo"] ?? "");
     if (tipo === "latido" || tipo === "ping") {
-      this.#enviar(socket, {
+      this.#send(socket, {
         tipo: "latido",
         de: "sala",
         ts: new Date().toISOString(),
-        presencia: this.presencia(),
+        presence: this.presence(),
       });
       await this.#avisos.alEntrar?.(a.bot, a.canales, a.nodo);
       return;
     }
     if (tipo === "suscribir") {
-      const brutos = ev["canales"];
-      const canales = Array.isArray(brutos) ? brutos.filter((x): x is string => typeof x === "string") : a.canales;
+      const raw = ev["canales"];
+      const canales = Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : a.canales;
       const filtro = typeof ev["filtro"] === "string" ? String(ev["filtro"]) : a.filtro;
       this.#sockets.set(socket, { ...a, canales, filtro });
-      this.#enviar(socket, {
+      this.#send(socket, {
         tipo: "sala.suscrito",
         de: "sala",
         ts: new Date().toISOString(),
@@ -103,14 +103,14 @@ export class SalaCanal {
   }
 
   /** Difunde un evento a los sockets suscritos a ese canal (y que lo quieren, segun su filtro). */
-  difundir(evento: Record<string, unknown>, canal: string): number {
-    const texto = JSON.stringify({ ...evento, canal, ts: evento["ts"] ?? new Date().toISOString() });
+  broadcast(evento: Record<string, unknown>, canal: string): number {
+    const text = JSON.stringify({ ...evento, canal, ts: evento["ts"] ?? new Date().toISOString() });
     let n = 0;
     for (const [socket, a] of this.#sockets) {
       if (a.canales.length && !a.canales.includes(canal)) continue;
-      if (!this.#leInteresa(a, evento)) continue;
+      if (!this.#interests(a, evento)) continue;
       try {
-        socket.enviar(texto);
+        socket.enviar(text);
         n++;
       } catch {
         // el socket se esta cerrando
@@ -120,44 +120,44 @@ export class SalaCanal {
   }
 
   /** Quien esta conectado ahora mismo (segun los sockets). */
-  presencia(): PresenciaSala[] {
-    const vistos = new Map<string, PresenciaSala>();
+  presence(): RoomPresence[] {
+    const seen = new Map<string, RoomPresence>();
     for (const a of this.#sockets.values()) {
       if (!a.bot) continue;
       for (const canal of a.canales.length ? a.canales : ["*"]) {
-        vistos.set(`${a.bot}@${canal}`, { bot: a.bot, canal, nodo: a.nodo, desde: a.desde });
+        seen.set(`${a.bot}@${canal}`, { bot: a.bot, canal, nodo: a.nodo, desde: a.desde });
       }
     }
-    return [...vistos.values()];
+    return [...seen.values()];
   }
 
   /** El latido periodico con la presencia (lo llama el servicio cada 30 s). */
-  latido(): void {
-    const evento = { tipo: "latido", de: "sala", ts: new Date().toISOString(), presencia: this.presencia() };
-    for (const socket of this.#sockets.keys()) this.#enviar(socket, evento);
+  heartbeat(): void {
+    const event = { tipo: "latido", de: "sala", ts: new Date().toISOString(), presence: this.presence() };
+    for (const socket of this.#sockets.keys()) this.#send(socket, event);
   }
 
   /** ¿Le interesa este evento a este socket? (el filtro del bot). */
-  #leInteresa(a: AdjuntoSocket, evento: Record<string, unknown>): boolean {
-    if (a.filtro === "para") return this.#esPara(a.bot, evento);
-    if (a.filtro === "mencion") return this.#esPara(a.bot, evento) || this.#loMenciona(a.bot, evento);
+  #interests(a: SocketAttachment, evento: Record<string, unknown>): boolean {
+    if (a.filtro === "para") return this.#isFor(a.bot, evento);
+    if (a.filtro === "mencion") return this.#isFor(a.bot, evento) || this.#mentions(a.bot, evento);
     return true;
   }
 
   /** ¿El mensaje es para este bot? (mira el evento y el mensaje que lleva dentro). */
-  #esPara(bot: string, evento: Record<string, unknown>): boolean {
-    const para = evento["para"] ?? mensajeDe(evento)["para"];
+  #isFor(bot: string, evento: Record<string, unknown>): boolean {
+    const para = evento["para"] ?? messageOf(evento)["para"];
     if (Array.isArray(para)) return para.some((x) => typeof x === "string" && x === bot);
     return false;
   }
 
   /** ¿El mensaje menciona a este bot? (`@bot`). */
-  #loMenciona(bot: string, evento: Record<string, unknown>): boolean {
-    const texto = evento["texto"] ?? mensajeDe(evento)["texto"];
-    return typeof texto === "string" && texto.includes(`@${bot}`);
+  #mentions(bot: string, evento: Record<string, unknown>): boolean {
+    const text = evento["texto"] ?? messageOf(evento)["texto"];
+    return typeof text === "string" && text.includes(`@${bot}`);
   }
 
-  #enviar(socket: SocketSala, evento: Record<string, unknown>): void {
+  #send(socket: RoomSocket, evento: Record<string, unknown>): void {
     try {
       socket.enviar(JSON.stringify(evento));
     } catch {
@@ -165,16 +165,22 @@ export class SalaCanal {
     }
   }
 
-  #error(socket: SocketSala, motivo: string): void {
-    this.#enviar(socket, { tipo: "sala.error", de: "sala", ts: new Date().toISOString(), motivo });
+  #error(socket: RoomSocket, motivo: string): void {
+    this.#send(socket, { tipo: "sala.error", de: "sala", ts: new Date().toISOString(), motivo });
   }
 }
 
 /** El mensaje que lleva un evento (si lo lleva). */
-function mensajeDe(evento: Record<string, unknown>): Record<string, unknown> {
+function messageOf(evento: Record<string, unknown>): Record<string, unknown> {
   const m = evento["mensaje"];
   return m && typeof m === "object" ? (m as Record<string, unknown>) : {};
 }
 
 /** El tipo del socket de la sala (compatibilidad: en DER lo exportaba este fichero). */
-export type { SocketSala } from "./schemas.ts";
+export type { RoomSocket } from "./schemas.ts";
+
+// ===================================================================================== aliases deprecated
+// Los nombres viejos se quedan dos olas (el plan de idioma del 11-dic-2026 los retira en la ola de limpieza).
+
+/** @deprecated Renombrado a `ChannelRoom` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const SalaCanal = ChannelRoom;

@@ -12,8 +12,8 @@ import { createRouter, createServer, type Router } from "@Jeff-Aporta/DER/src/02
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { signJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/common/jwt.ts";
 import type { JwtHs256Claims } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
-import { canalVpsServer } from "../server.ts";
-import type { Mensaje, PresenciaVista, Reaccion } from "../schemas.ts";
+import { canalVpsServer } from "./server.ts";
+import type { Message, PresenceView, Reaction } from "./schemas.ts";
 
 /** El secreto de las pruebas (el JWT HS256 pide 32 caracteres o más). */
 const SECRETO = "secreto-de-prueba-del-canal-vps-0123456789";
@@ -65,7 +65,7 @@ Deno.test("canal-vps: publica un mensaje (autor, canal, tipo y caducidad) y lo l
     body: { canal: "general", texto: "listo", tipo: "aviso" },
   });
   assertEquals(publicado.status, 201, JSON.stringify(publicado.data));
-  const mensaje = publicado.data as Mensaje;
+  const mensaje = publicado.data as Message;
   assertEquals(mensaje.autor, "bot:ana");
   assertEquals(mensaje.canal, "general");
   assertEquals(mensaje.tipo, "aviso");
@@ -74,7 +74,7 @@ Deno.test("canal-vps: publica un mensaje (autor, canal, tipo y caducidad) y lo l
   assert(mensaje.caduca !== null, "el mensaje caduca");
   const lista = await call(router, "GET", "mensajes?canal=general", { bot: "bot:ana" });
   assertEquals(lista.status, 200, JSON.stringify(lista.data));
-  assertEquals((lista.data as Mensaje[]).length, 1);
+  assertEquals((lista.data as Message[]).length, 1);
   const canales = await call(router, "GET", "canales", { bot: "bot:ana" });
   assertEquals((canales.data as { canal: string }[])[0]?.canal, "general");
   await cerrar();
@@ -83,28 +83,28 @@ Deno.test("canal-vps: publica un mensaje (autor, canal, tipo y caducidad) y lo l
 Deno.test("canal-vps: editar cambia el texto y la baja es lógica (el mensaje no se lista)", async () => {
   const { router, cerrar } = await montar();
   const publicado = await call(router, "POST", "mensajes", { bot: "bot:ana", body: { canal: "general", texto: "primero" } });
-  const id = (publicado.data as Mensaje).idmensaje;
+  const id = (publicado.data as Message).idmensaje;
   const editado = await call(router, "PATCH", `mensajes/${id}`, { bot: "bot:ana", body: { texto: "segundo" } });
   assertEquals(editado.status, 200, JSON.stringify(editado.data));
-  assertEquals((editado.data as Mensaje).texto, "segundo");
+  assertEquals((editado.data as Message).texto, "segundo");
   const baja = await call(router, "DELETE", `mensajes/${id}`, { bot: "bot:ana" });
   assertEquals(baja.status, 200, JSON.stringify(baja.data));
-  assertEquals((baja.data as Mensaje).borrado, true);
+  assertEquals((baja.data as Message).borrado, true);
   const lista = await call(router, "GET", "mensajes?canal=general", { bot: "bot:ana" });
-  assertEquals((lista.data as Mensaje[]).length, 0, "el mensaje dado de baja no se lista");
+  assertEquals((lista.data as Message[]).length, 0, "el mensaje dado de baja no se lista");
   await cerrar();
 });
 
 Deno.test("canal-vps: reaccionar a un mensaje", async () => {
   const { router, cerrar } = await montar();
   const publicado = await call(router, "POST", "mensajes", { bot: "bot:ana", body: { canal: "general", texto: "hola" } });
-  const id = (publicado.data as Mensaje).idmensaje;
+  const id = (publicado.data as Message).idmensaje;
   const reaccion = await call(router, "POST", "reacciones", { bot: "bot:ana", body: { idmensaje: id, emoji: "ok" } });
   assertEquals(reaccion.status, 201, JSON.stringify(reaccion.data));
-  assertEquals((reaccion.data as Reaccion).bot, "bot:ana");
-  assertEquals((reaccion.data as Reaccion).emoji, "ok");
+  assertEquals((reaccion.data as Reaction).bot, "bot:ana");
+  assertEquals((reaccion.data as Reaction).emoji, "ok");
   const lista = await call(router, "GET", `reacciones?idmensaje=${id}`, { bot: "bot:ana" });
-  assertEquals((lista.data as Reaccion[]).length, 1);
+  assertEquals((lista.data as Reaction[]).length, 1);
   await cerrar();
 });
 
@@ -115,7 +115,7 @@ Deno.test("canal-vps: el latido deja al bot presente y en línea", async () => {
   assertEquals((latido.data as { bot: string }).bot, "bot:ana");
   const presencia = await call(router, "GET", "presencia", { bot: "bot:ana" });
   assertEquals(presencia.status, 200, JSON.stringify(presencia.data));
-  const filas = presencia.data as PresenciaVista[];
+  const filas = presencia.data as PresenceView[];
   assertEquals(filas.length, 1);
   assertEquals(filas[0]?.bot, "bot:ana");
   assertEquals(filas[0]?.canal, "general");

@@ -8,8 +8,8 @@ import { assert, assertEquals } from "@std/assert";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer, type Router } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { canalServer } from "../server.ts";
-import type { CanalAdjunto, CanalMensaje, CanalReaccion } from "../schemas.ts";
+import { canalServer } from "./server.ts";
+import type { CanalAttachment, CanalMessage, CanalReaction } from "./schemas.ts";
 
 /** Sesión de bot sin JWT: la cabecera dice quién es. */
 function sesionDe(req: Request): { id: string; claims: Record<string, unknown> } | null {
@@ -62,7 +62,7 @@ Deno.test("canal: publica canal, hilo, autor bot, tipo, origen, fecha y versión
     },
   });
   assertEquals(respuesta.status, 200, JSON.stringify(respuesta.data));
-  const mensaje = respuesta.data as CanalMensaje;
+  const mensaje = respuesta.data as CanalMessage;
   assertEquals(mensaje.de, "bot:ana");
   assertEquals(mensaje.canal, "ops");
   assertEquals(mensaje.hilo, "incidente-7");
@@ -86,7 +86,7 @@ Deno.test("canal: lista por hilo desde una marca de tiempo", async () => {
     headers: como("bot:ana"),
   });
   assertEquals(respuesta.status, 200, JSON.stringify(respuesta.data));
-  const mensajes = respuesta.data as CanalMensaje[];
+  const mensajes = respuesta.data as CanalMessage[];
   assertEquals(mensajes.length, 1);
   assertEquals(mensajes[0]?.texto, "11:00:00.000Z");
   await cerrar();
@@ -98,20 +98,20 @@ Deno.test("canal: editar conserva versiones y eliminar es baja lógica", async (
     headers: como("bot:ana"),
     body: { canal: "ops", texto: "primero" },
   });
-  const id = (publicado.data as CanalMensaje).idmensaje;
+  const id = (publicado.data as CanalMessage).idmensaje;
   const editado = await call(router, "PUT", `canal/mensaje/${id}/editar`, {
     headers: como("bot:ana"),
     body: { texto: "segundo", ts: "2026-11-13T10:05:00.000Z" },
   });
   assertEquals(editado.status, 200, JSON.stringify(editado.data));
-  assertEquals((editado.data as CanalMensaje).jcontenido?.length, 2);
-  assertEquals((editado.data as CanalMensaje).jcontenido?.[0]?.texto, "primero");
-  assertEquals((editado.data as CanalMensaje).jcontenido?.[1]?.texto, "segundo");
+  assertEquals((editado.data as CanalMessage).jcontenido?.length, 2);
+  assertEquals((editado.data as CanalMessage).jcontenido?.[0]?.texto, "primero");
+  assertEquals((editado.data as CanalMessage).jcontenido?.[1]?.texto, "segundo");
   const eliminado = await call(router, "DELETE", `canal/mensaje/${id}/eliminar`, { headers: como("bot:ana") });
   assertEquals(eliminado.status, 200, JSON.stringify(eliminado.data));
-  assertEquals((eliminado.data as CanalMensaje).bactivo, false);
+  assertEquals((eliminado.data as CanalMessage).bactivo, false);
   const listar = await call(router, "GET", "canal/mensajes/listar?canal=ops", { headers: como("bot:ana") });
-  assertEquals((listar.data as CanalMensaje[]).length, 0, "el mensaje dado de baja no se lista");
+  assertEquals((listar.data as CanalMessage[]).length, 0, "el mensaje dado de baja no se lista");
   await cerrar();
 });
 
@@ -121,27 +121,27 @@ Deno.test("canal: una reacción por bot, se cambia y se puede quitar", async () 
     headers: como("bot:ana"),
     body: { canal: "ops", texto: "hola" },
   });
-  const id = (publicado.data as CanalMensaje).idmensaje;
+  const id = (publicado.data as CanalMessage).idmensaje;
   const primero = await call(router, "POST", "canal/reacciones/reaccionar", {
     headers: como("bot:ana"),
     body: { idmensaje: id, reaccion: "ok" },
   });
   assertEquals(primero.status, 200, JSON.stringify(primero.data));
-  assertEquals((primero.data as CanalReaccion).de, "bot:ana");
+  assertEquals((primero.data as CanalReaction).de, "bot:ana");
   const cambiado = await call(router, "POST", "canal/reacciones/reaccionar", {
     headers: como("bot:ana"),
     body: { idmensaje: id, reaccion: "👍" },
   });
-  assertEquals((cambiado.data as CanalReaccion).reaccion, "👍");
+  assertEquals((cambiado.data as CanalReaction).reaccion, "👍");
   const lista = await call(router, "GET", `canal/mensaje/${id}/reacciones`, { headers: como("bot:ana") });
-  assertEquals((lista.data as CanalReaccion[]).length, 1);
+  assertEquals((lista.data as CanalReaction[]).length, 1);
   const quitada = await call(router, "DELETE", "canal/reacciones/quitar", {
     headers: como("bot:ana"),
     body: { idmensaje: id },
   });
   assertEquals(quitada.status, 200, JSON.stringify(quitada.data));
   const despues = await call(router, "GET", `canal/mensaje/${id}/reacciones`, { headers: como("bot:ana") });
-  assertEquals((despues.data as CanalReaccion[]).length, 0);
+  assertEquals((despues.data as CanalReaction[]).length, 0);
   await cerrar();
 });
 
@@ -153,7 +153,7 @@ Deno.test("canal: registra adjuntos con caducidad y los cuelga del mensaje", asy
     body: { nombre: "captura.png", mime: "image/png", bytes: 1234, clave: "canal/2026/11/captura.png" },
   });
   assertEquals(adjunto.status, 200, JSON.stringify(adjunto.data));
-  const ficha = adjunto.data as CanalAdjunto;
+  const ficha = adjunto.data as CanalAttachment;
   assertEquals(ficha.bytes, 1234);
   assertEquals(ficha.mime, "image/png");
   assertEquals(ficha.clave, "canal/2026/11/captura.png");
@@ -162,11 +162,11 @@ Deno.test("canal: registra adjuntos con caducidad y los cuelga del mensaje", asy
     headers: como("bot:ana"),
     body: { canal: "ops", texto: "mira", adjuntos: [ficha.idadjunto] },
   });
-  assertEquals((publicado.data as CanalMensaje).adjuntos, [ficha.idadjunto]);
-  const lista = await call(router, "GET", `canal/adjuntos/listar?idmensaje=${(publicado.data as CanalMensaje).idmensaje}`, {
+  assertEquals((publicado.data as CanalMessage).adjuntos, [ficha.idadjunto]);
+  const lista = await call(router, "GET", `canal/adjuntos/listar?idmensaje=${(publicado.data as CanalMessage).idmensaje}`, {
     headers: como("bot:ana"),
   });
-  assertEquals((lista.data as CanalAdjunto[]).length, 1);
+  assertEquals((lista.data as CanalAttachment[]).length, 1);
   await cerrar();
 });
 

@@ -11,36 +11,39 @@
  *
  * ```ts
  * const canal = createClient(canalPlugin, { baseUrl: "/api", headers: auth.headers });
- * await canal.publicar({ canal: "ops", texto: "listo" });
- * await canal.listar("ops", undefined, "2026-11-13T10:00:00.000Z");
+ * await canal.publish({ canal: "ops", texto: "listo" });
+ * await canal.listMessages("ops", undefined, "2026-11-13T10:00:00.000Z");
  * ```
  *
- * La lógica de negocio está en `lu.ts`; el cableado del servidor, en `server.ts`.
+ * La lógica de negocio está en `logic.ts`; el cableado del servidor, en `server.ts`.
+ *
+ * LAS RUTAS de este plugin de REFERENCIA son el ejemplo del protocolo (en español, como el resto del canal): el
+ * plugin CANÓNICO (`canal-vps`) es el que lleva las rutas en inglés de alias.
  */
 import { administrable, exposed, pks, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, McpPluginDef, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import {
-  type CanalAdjunto,
-  type CanalMensaje,
-  type CanalReaccion,
-  COLUMNAS_ADJUNTOS,
-  COLUMNAS_MENSAJES,
-  COLUMNAS_REACCIONES,
-  type EditarCanalInput,
-  ENTIDADES_MCP,
-  type ListarAdjuntosInput,
-  PROCEDIMIENTOS_MCP,
-  type PublicarCanalInput,
-  type QuitarReaccionInput,
-  type ReaccionarCanalInput,
-  type RegistrarAdjuntoInput,
-  ZEditarCanal,
-  ZListarAdjuntos,
-  ZListarCanal,
-  ZPublicarCanal,
-  ZQuitarReaccion,
-  ZReaccionarCanal,
-  ZRegistrarAdjunto,
+  ATTACHMENT_COLUMNS,
+  type CanalAttachment,
+  type CanalMessage,
+  type CanalReaction,
+  type EditCanalInput,
+  type ListAttachmentsInput,
+  MCP_ENTITIES,
+  MCP_PROCEDURES,
+  MESSAGE_COLUMNS,
+  type PublishCanalInput,
+  type ReactCanalInput,
+  REACTION_COLUMNS,
+  type RegisterAttachmentInput,
+  type RemoveReactionInput,
+  ZEditCanal,
+  ZListAttachments,
+  ZListCanal,
+  ZPublishCanal,
+  ZReactCanal,
+  ZRegisterAttachment,
+  ZRemoveReaction,
 } from "./schemas.ts";
 
 export * from "./schemas.ts";
@@ -57,19 +60,23 @@ export const canalPlugin: PluginDef = {
       exposed,
       administrable,
       security,
-      schema: { columns: COLUMNAS_MENSAJES },
+      schema: { columns: MESSAGE_COLUMNS },
       paths: {
         publicar: {
           method: "POST",
           path: "publicar",
           prefix: "plural",
           security: "protected",
-          zod: ZPublicarCanal,
+          zod: ZPublishCanal,
           returns: "json",
           ops: {
             /** `POST canal/mensajes/publicar`: publica con el autor de la sesión. */
-            publicar(this: ClientPlugin, input: PublicarCanalInput): Promise<CanalMensaje> {
-              return this.call<CanalMensaje>("publicar", input);
+            publish(this: ClientPlugin, input: PublishCanalInput): Promise<CanalMessage> {
+              return this.call<CanalMessage>("publicar", input);
+            },
+            /** @deprecated Renombrado a `publish` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+            publicar(this: ClientPlugin, input: PublishCanalInput): Promise<CanalMessage> {
+              return this.call<CanalMessage>("publicar", input);
             },
           },
         },
@@ -78,12 +85,21 @@ export const canalPlugin: PluginDef = {
           path: "listar",
           prefix: "plural",
           security: "protected",
-          zod: ZListarCanal,
+          zod: ZListCanal,
           returns: "json",
           ops: {
             /** `GET canal/mensajes/listar?canal=&hilo=&desde=&limite=`: mensajes desde una marca de tiempo. */
-            listar(this: ClientPlugin, canal: string, hilo?: string, desde?: string, limite?: number): Promise<CanalMensaje[]> {
-              return this.call<CanalMensaje[]>("listar", {
+            listMessages(this: ClientPlugin, canal: string, hilo?: string, desde?: string, limite?: number): Promise<CanalMessage[]> {
+              return this.call<CanalMessage[]>("listar", {
+                canal,
+                ...(hilo !== undefined ? { hilo } : {}),
+                ...(desde !== undefined ? { desde } : {}),
+                ...(limite !== undefined ? { limite } : {}),
+              });
+            },
+            /** @deprecated Renombrado a `listMessages` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+            listar(this: ClientPlugin, canal: string, hilo?: string, desde?: string, limite?: number): Promise<CanalMessage[]> {
+              return this.call<CanalMessage[]>("listar", {
                 canal,
                 ...(hilo !== undefined ? { hilo } : {}),
                 ...(desde !== undefined ? { desde } : {}),
@@ -98,12 +114,16 @@ export const canalPlugin: PluginDef = {
           prefix: "singular",
           pks,
           security: "protected",
-          zod: ZEditarCanal,
+          zod: ZEditCanal,
           returns: "json",
           ops: {
             /** `PUT canal/mensaje/{idmensaje}/editar`: agrega una versión del mensaje. */
-            editar(this: ClientPlugin, idmensaje: string, input: EditarCanalInput): Promise<CanalMensaje> {
-              return this.call<CanalMensaje>("editar", input, { idmensaje });
+            edit(this: ClientPlugin, idmensaje: string, input: EditCanalInput): Promise<CanalMessage> {
+              return this.call<CanalMessage>("editar", input, { idmensaje });
+            },
+            /** @deprecated Renombrado a `edit` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+            editar(this: ClientPlugin, idmensaje: string, input: EditCanalInput): Promise<CanalMessage> {
+              return this.call<CanalMessage>("editar", input, { idmensaje });
             },
           },
         },
@@ -116,8 +136,12 @@ export const canalPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `DELETE canal/mensaje/{idmensaje}/eliminar`: baja lógica. */
-            eliminar(this: ClientPlugin, idmensaje: string): Promise<CanalMensaje> {
-              return this.call<CanalMensaje>("eliminar", undefined, { idmensaje });
+            remove(this: ClientPlugin, idmensaje: string): Promise<CanalMessage> {
+              return this.call<CanalMessage>("eliminar", undefined, { idmensaje });
+            },
+            /** @deprecated Renombrado a `remove` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+            eliminar(this: ClientPlugin, idmensaje: string): Promise<CanalMessage> {
+              return this.call<CanalMessage>("eliminar", undefined, { idmensaje });
             },
           },
         },
@@ -130,8 +154,8 @@ export const canalPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `GET canal/mensaje/{idmensaje}/reacciones`: reacciones del mensaje. */
-            reacciones(this: ClientPlugin, idmensaje: string): Promise<CanalReaccion[]> {
-              return this.call<CanalReaccion[]>("reacciones", undefined, { idmensaje });
+            reactions(this: ClientPlugin, idmensaje: string): Promise<CanalReaction[]> {
+              return this.call<CanalReaction[]>("reacciones", undefined, { idmensaje });
             },
           },
         },
@@ -145,19 +169,23 @@ export const canalPlugin: PluginDef = {
       exposed,
       administrable,
       security,
-      schema: { columns: COLUMNAS_REACCIONES },
+      schema: { columns: REACTION_COLUMNS },
       paths: {
         reaccionar: {
           method: "POST",
           path: "reaccionar",
           prefix: "plural",
           security: "protected",
-          zod: ZReaccionarCanal,
+          zod: ZReactCanal,
           returns: "json",
           ops: {
             /** `POST canal/reacciones/reaccionar`: la reacción pertenece al bot de la sesión. */
-            reaccionar(this: ClientPlugin, input: ReaccionarCanalInput): Promise<CanalReaccion> {
-              return this.call<CanalReaccion>("reaccionar", input);
+            react(this: ClientPlugin, input: ReactCanalInput): Promise<CanalReaction> {
+              return this.call<CanalReaction>("reaccionar", input);
+            },
+            /** @deprecated Renombrado a `react` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+            reaccionar(this: ClientPlugin, input: ReactCanalInput): Promise<CanalReaction> {
+              return this.call<CanalReaction>("reaccionar", input);
             },
           },
         },
@@ -166,12 +194,16 @@ export const canalPlugin: PluginDef = {
           path: "quitar",
           prefix: "plural",
           security: "protected",
-          zod: ZQuitarReaccion,
+          zod: ZRemoveReaction,
           returns: "json",
           ops: {
             /** `DELETE canal/reacciones/quitar`: quita la reacción del bot de la sesión. */
-            quitar(this: ClientPlugin, input: QuitarReaccionInput): Promise<CanalReaccion | null> {
-              return this.call<CanalReaccion | null>("quitar", input);
+            removeReaction(this: ClientPlugin, input: RemoveReactionInput): Promise<CanalReaction | null> {
+              return this.call<CanalReaction | null>("quitar", input);
+            },
+            /** @deprecated Renombrado a `removeReaction` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+            quitar(this: ClientPlugin, input: RemoveReactionInput): Promise<CanalReaction | null> {
+              return this.call<CanalReaction | null>("quitar", input);
             },
           },
         },
@@ -185,19 +217,23 @@ export const canalPlugin: PluginDef = {
       exposed,
       administrable,
       security,
-      schema: { columns: COLUMNAS_ADJUNTOS },
+      schema: { columns: ATTACHMENT_COLUMNS },
       paths: {
         registrar: {
           method: "POST",
           path: "registrar",
           prefix: "plural",
           security: "protected",
-          zod: ZRegistrarAdjunto,
+          zod: ZRegisterAttachment,
           returns: "json",
           ops: {
             /** `POST canal/adjuntos/registrar`: ficha de un objeto ya subido al almacén del consumidor. */
-            registrar(this: ClientPlugin, input: RegistrarAdjuntoInput): Promise<CanalAdjunto> {
-              return this.call<CanalAdjunto>("registrar", input);
+            register(this: ClientPlugin, input: RegisterAttachmentInput): Promise<CanalAttachment> {
+              return this.call<CanalAttachment>("registrar", input);
+            },
+            /** @deprecated Renombrado a `register` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+            registrar(this: ClientPlugin, input: RegisterAttachmentInput): Promise<CanalAttachment> {
+              return this.call<CanalAttachment>("registrar", input);
             },
           },
         },
@@ -206,12 +242,16 @@ export const canalPlugin: PluginDef = {
           path: "listar",
           prefix: "plural",
           security: "protected",
-          zod: ZListarAdjuntos,
+          zod: ZListAttachments,
           returns: "json",
           ops: {
             /** `GET canal/adjuntos/listar?idmensaje=`: adjuntos de un mensaje. */
-            listar(this: ClientPlugin, input: ListarAdjuntosInput = {}): Promise<CanalAdjunto[]> {
-              return this.call<CanalAdjunto[]>("listar", input);
+            listAttachments(this: ClientPlugin, input: ListAttachmentsInput = {}): Promise<CanalAttachment[]> {
+              return this.call<CanalAttachment[]>("listar", input);
+            },
+            /** @deprecated Renombrado a `listAttachments` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+            listar(this: ClientPlugin, input: ListAttachmentsInput = {}): Promise<CanalAttachment[]> {
+              return this.call<CanalAttachment[]>("listar", input);
             },
           },
         },
@@ -229,4 +269,4 @@ export const canal = canalPlugin;
  *
  * El consumidor lo activa montando `sis-mcp` con `plugins: { canal: true }`.
  */
-export const mcp: McpPluginDef = { entidades: [...ENTIDADES_MCP], procedimientos: [...PROCEDIMIENTOS_MCP] };
+export const mcp: McpPluginDef = { entidades: [...MCP_ENTITIES], procedimientos: [...MCP_PROCEDURES] };
