@@ -66,7 +66,7 @@ deno-utils/
 
 ## El pin
 
-El SHA de referencia (la ola de idioma, 11-dic-2026): `0aa2aa1…` (`0aa2aa163af4a66aac9769a592bd9a6e7ae2cb8f`). Los SHA
+El SHA de referencia (la ola de idioma, 11-dic-2026): `2177876…` (`2177876d3007a195cf7c19ac3c9c8594bf5ea0d4`). Los SHA
 viejos (`58ed5eeb…`, `6d23b28c…`, `aded3a7f…`, `64756304…`, `b761c5b6…`) **siguen sirviendo** hasta que se retire la Ola 5.
 Cada consumidor anota el suyo en su `vendor/deno-utils/vendor.json` y en su `AGENTS.md`.
 

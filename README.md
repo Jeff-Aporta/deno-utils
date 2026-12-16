@@ -82,13 +82,13 @@ en su `vendor/deno-utils/vendor.json` y en su `AGENTS.md`.
 
 | Consumidor | Módulos | SHA que lleva |
 |---|---|---|
-| Las herramientas del gestor (el envoltorio de las llaves) | `free-ai` | `0aa2aa1…` (la ola de idioma) |
-| El bot de WhatsApp | `free-ai`, `retry` | `0aa2aa1…` (la ola de idioma) |
-| El bot de Telegram | `free-ai` | `0aa2aa1…` (la ola de idioma) |
-| El perfil del bot de chat (el bus de mensajería) | `telegram`, `free-ai`, `retry` | `0aa2aa1…` (la ola de idioma) |
-| El servicio del canal (el del estudio) | `plugins/canal-vps` | `0aa2aa1…` (la ola de idioma) |
-| Los kits (ISWC) | `atomic`, `retry` | `0aa2aa1…` (la ola de idioma) |
-| El CRM y los mensajeros de Muéstralo | `free-ai` | `0aa2aa1…` (la ola de idioma) |
+| Las herramientas del gestor (el envoltorio de las llaves) | `free-ai` | `2177876…` (la ola de idioma) |
+| El bot de WhatsApp | `free-ai`, `retry` | `2177876…` (la ola de idioma) |
+| El bot de Telegram | `free-ai` | `2177876…` (la ola de idioma) |
+| El perfil del bot de chat (el bus de mensajería) | `telegram`, `free-ai`, `retry` | `2177876…` (la ola de idioma) |
+| El servicio del canal (el del estudio) | `plugins/canal-vps` | `2177876…` (la ola de idioma) |
+| Los kits (ISWC) | `atomic`, `retry` | `2177876…` (la ola de idioma) |
+| El CRM y los mensajeros de Muéstralo | `free-ai` | `2177876…` (la ola de idioma) |
 
 Los SHA viejos **siguen sirviendo** (por eso los aliases duran dos olas): `58ed5eeb…`, `6d23b28c…`,
 `aded3a7f…`, `64756304…` y `b761c5b6…` son válidos hasta que se retire la Ola 5.
