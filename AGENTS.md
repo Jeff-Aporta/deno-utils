@@ -64,6 +64,12 @@ deno-utils/
   telegram/  (1 entradas) ALIAS de ruta de `telegram.mjs` (deprecated, dos olas)
 ```
 
+## El pin
+
+El SHA de referencia (la ola de idioma, 11-dic-2026): `0aa2aa1…` (`0aa2aa163af4a66aac9769a592bd9a6e7ae2cb8f`). Los SHA
+viejos (`58ed5eeb…`, `6d23b28c…`, `aded3a7f…`, `64756304…`, `b761c5b6…`) **siguen sirviendo** hasta que se retire la Ola 5.
+Cada consumidor anota el suyo en su `vendor/deno-utils/vendor.json` y en su `AGENTS.md`.
+
 ## Reglas
 
 1. **El gate manda**: `deno task check`. Nada en rojo; no se saltan ni se desactivan pruebas.

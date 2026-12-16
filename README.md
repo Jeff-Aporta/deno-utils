@@ -71,7 +71,7 @@ Los alias son **re-exports** marcados `@deprecated`: apuntan al nombre nuevo y *
 Además, las **funciones públicas leen las dos formas** de sus opciones (la nueva y la vieja) durante el periodo de
 gracia: por ejemplo `retry` acepta `attempts` y `intentos`, `stateFor` acepta `path` y `ruta`, `sendTelegram` acepta
 `text` y `texto`. Y `vendor.json` se escribe con las claves nuevas (`modules`, `files`, `updated`) **y** con las
-viejas (`modules`, `files`, `updated`).
+viejas (`modulos`, `ficheros`, `actualizado`).
 
 ## El pin que se está usando ahora
 
@@ -82,13 +82,18 @@ en su `vendor/deno-utils/vendor.json` y en su `AGENTS.md`.
 
 | Consumidor | Módulos | SHA que lleva |
 |---|---|---|
-| Las herramientas del gestor (el envoltorio de las llaves) | `free-ai` | `58ed5eeb…` (el pin cambia con esta ola) |
-| El bot de WhatsApp | `free-ai`, `retry` | `324c833…` (módulo sin cambios desde entonces) |
-| El bot de Telegram | `free-ai` | lo pone su encargo (mismo módulo, mismo contrato) |
-| El perfil del bot de chat (el bus de mensajería) | `telegram`, `free-ai`, `retry` | `aded3a7f…` (el commit donde el módulo de Telegram cambió por última vez) |
-| El servicio del canal (el del estudio) | `plugins/canal-vps` | `b761c5b…` (el commit donde `plugins/canal-vps/` cambió por última vez) |
+| Las herramientas del gestor (el envoltorio de las llaves) | `free-ai` | `0aa2aa1…` (la ola de idioma) |
+| El bot de WhatsApp | `free-ai`, `retry` | `0aa2aa1…` (la ola de idioma) |
+| El bot de Telegram | `free-ai` | `0aa2aa1…` (la ola de idioma) |
+| El perfil del bot de chat (el bus de mensajería) | `telegram`, `free-ai`, `retry` | `0aa2aa1…` (la ola de idioma) |
+| El servicio del canal (el del estudio) | `plugins/canal-vps` | `0aa2aa1…` (la ola de idioma) |
+| Los kits (ISWC) | `atomic`, `retry` | `0aa2aa1…` (la ola de idioma) |
+| El CRM y los mensajeros de Muéstralo | `free-ai` | `0aa2aa1…` (la ola de idioma) |
 
-Para el resto de dominios, el SHA es el del commit donde se publicaron.
+Los SHA viejos **siguen sirviendo** (por eso los aliases duran dos olas): `58ed5eeb…`, `6d23b28c…`,
+`aded3a7f…`, `64756304…` y `b761c5b6…` son válidos hasta que se retire la Ola 5.
+
+Para el resto de dominios, el SHA es del commit donde se publicaron.
 
 ## Consumo por CDN (SIEMPRE con el SHA pinado)
 
@@ -97,7 +102,7 @@ Para el resto de dominios, el SHA es el del commit donde se publicaron.
 import { completeFree, transcribeFree } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@<sha40>/free-ai/mod.mjs';
 
 const r = await completeFree([{ role: 'user', content: 'Resume esto en JSON' }], { json: true });
-const t = await transcribeFree(bytes, { nombre: 'nota.ogg' });  // el idioma se detecta solo
+const t = await transcribeFree(bytes, { name: 'nota.ogg' });  // el idioma se detecta solo
 ```
 
 Alternativa equivalente: `https://raw.githubusercontent.com/Jeff-Aporta/deno-utils@<sha40>/free-ai/mod.mjs`.
