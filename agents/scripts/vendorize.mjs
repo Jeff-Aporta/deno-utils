@@ -12,7 +12,7 @@
 // El script NO inventa nada: si el SHA no existe en el repo, no copia y avisa.
 // Los módulos que son un ALIAS de una ruta renombrada (las carpetas `ia-gratis/`, `reintentos/`, `ficheros/` y
 // `telegram/`) siguen funcionando: también se copian, y con ellos el módulo del que delegan.
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
@@ -83,21 +83,28 @@ export function vendorize(consumer, sha40, modules = "free-ai") {
   };
 
   // Las dependencias viajan con el módulo: uno que delega en otro (las carpetas alias) lo necesita.
-  for (const modulo of lista) {
-    const origen = join(RAIZ, modulo);
-    for (const f of filesOf(origen)) {
-      copiar(f);
-      // Los imports relativos que salen del módulo se copian también (son sus dependencias).
-      let texto = "";
-      try {
-        texto = readFileSync(f, "utf8");
-      } catch {
-        continue;
-      }
-      for (const spec of relativeImports(texto)) {
-        const dep = join(dirname(f), spec);
-        if (existsSync(dep)) copiar(dep);
-      }
+  // Y son TRANSITIVAS: el shim `ia-gratis/mod.mjs` delega en `free-ai/mod.mjs`, que a su vez importa
+  // `./keys.mjs` y `./state.mjs`: si solo se copian las directas, el consumidor se queda sin el módulo real.
+  const pendientes = lista.map((modulo) => join(RAIZ, modulo));
+  while (pendientes.length) {
+    const actual = pendientes.pop();
+    if (!existsSync(actual)) continue;
+    if (copiados.has(relative(RAIZ, actual).split("\\").join("/"))) continue;
+    if (statSync(actual).isDirectory()) {
+      for (const f of filesOf(actual)) pendientes.push(f);
+      continue;
+    }
+    copiar(actual);
+    // Los imports relativos que salen del módulo se copian también (son sus dependencias).
+    let texto = "";
+    try {
+      texto = readFileSync(actual, "utf8");
+    } catch {
+      continue;
+    }
+    for (const spec of relativeImports(texto)) {
+      const dep = join(dirname(actual), spec);
+      if (existsSync(dep)) pendientes.push(dep);
     }
   }
 
