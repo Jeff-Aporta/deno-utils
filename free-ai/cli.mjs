@@ -21,7 +21,9 @@ export const AUDIO_TYPES = {
   flac: "audio/flac",
 };
 
-/** Una llamada mínima por cada llave (para ver qué llave responde y cuál está caída). */
+/** Una llamada mínima por cada llave (para ver qué llave responde y cuál está caída).
+ * @param {string} [options.idioma] Alias de `language` (deprecated; se retira tras la Ola 5).
+ */
 export async function probe(options = {}) {
   const { groq, openrouter } = keys(options);
   console.log(`llaves: groq ${groq.length} · openrouter ${openrouter.length}`);
@@ -53,7 +55,11 @@ export async function probe(options = {}) {
   return { groq, openrouter };
 }
 
-/** Transcribe un fichero de audio. */
+/** Transcribe un fichero de audio.
+ * @param {string} [options.nombre] Alias de `name` (deprecated; se retira tras la Ola 5).
+ * @param {string} [options.idioma] Alias de `language` (deprecated; se retira tras la Ola 5).
+ * @param {string} [options.tipo] Alias de `type` (deprecated; se retira tras la Ola 5).
+ */
 export async function transcribeFile(file, options = {}) {
   const ext = extname(file).slice(1).toLowerCase();
   const r = await transcribeFree(readFileSync(file), {

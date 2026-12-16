@@ -119,6 +119,9 @@ export function fieldFor(type) {
  * @param {number} [options.splitMax]  Tope de cada trozo (`trocearMax`, alias).
  * @param {number} [options.attempts=3]  Reintentos por trozo (`intentos`, alias).
  * @param {Function} [options.fetch]  El fetch (para las pruebas).
+ * @param {string} [options.texto] Alias de `text` (deprecated; se retira tras la Ola 5).
+ * @param {number} [options.trocearMax] Alias de `splitMax` (deprecated; se retira tras la Ola 5).
+ * @param {number} [options.intentos] Alias de `attempts` (deprecated; se retira tras la Ola 5).
  * @returns {Promise<{ok: boolean, chunks: number, errors: string[], trozos: number, errores: string[]}>}
  */
 export async function sendTelegram(options = {}) {
@@ -185,6 +188,12 @@ export async function sendTelegram(options = {}) {
  * @param {number} [options.attempts=3]  Reintentos por envío (`intentos`, alias).
  * @param {Function} [options.fetch]  El fetch (para las pruebas).
  * @param {Function} [options.wait]  La espera entre reintentos (para las pruebas) (`espera`, alias).
+ * @param {string} [options.texto] Alias de `text` (deprecated; se retira tras la Ola 5).
+ * @param {string} [options.tipo] Alias de `type` (deprecated; se retira tras la Ola 5).
+ * @param {string} [options.archivo] Alias de `file` (deprecated; se retira tras la Ola 5).
+ * @param {string|number} [options.hilo] Alias de `thread` (deprecated; se retira tras la Ola 5).
+ * @param {number} [options.intentos] Alias de `attempts` (deprecated; se retira tras la Ola 5).
+ * @param {Function} [options.espera] Alias de `wait` (deprecated; se retira tras la Ola 5).
  * @returns {Promise<{external_id: string|null, result: object|null, id_externo: string|null, resultado: object|null}>}
  */
 export async function sendTelegramMessage(options = {}) {
@@ -255,6 +264,12 @@ export async function sendTelegramMessage(options = {}) {
 /**
  * EDITA un mensaje ya enviado (el botón que cambia, el mensaje de error que se corrige…).
  * `extra.metodo` decide el método (`editMessageText` por defecto; `editMessageReplyMarkup`…).
+ * @param {string} [options.texto] Alias de `text` (deprecated; se retira tras la Ola 5).
+ * @param {string|number} [options.mensaje_id] Alias de `messageId` (deprecated; se retira tras la Ola 5).
+ * @param {string} [options.metodo] Alias de `method` (deprecated; se retira tras la Ola 5).
+ * @param {object} [options.cuerpo] Alias de `body` (deprecated; se retira tras la Ola 5).
+ * @param {number} [options.intentos] Alias de `attempts` (deprecated; se retira tras la Ola 5).
+ * @param {Function} [options.espera] Alias de `wait` (deprecated; se retira tras la Ola 5).
  */
 export async function editTelegramMessage(options = {}) {
   const {
@@ -283,7 +298,13 @@ export async function editTelegramMessage(options = {}) {
   };
 }
 
-/** BORRA un mensaje (la retención de 8 h, un mensaje que ya no vale). */
+/** BORRA un mensaje (la retención de 8 h, un mensaje que ya no vale).
+ * @param {string|number} [options.mensaje_id] Alias de `messageId` (deprecated; se retira tras la Ola 5).
+ * @param {string} [options.metodo] Alias de `method` (deprecated; se retira tras la Ola 5).
+ * @param {object} [options.cuerpo] Alias de `body` (deprecated; se retira tras la Ola 5).
+ * @param {number} [options.intentos] Alias de `attempts` (deprecated; se retira tras la Ola 5).
+ * @param {Function} [options.espera] Alias de `wait` (deprecated; se retira tras la Ola 5).
+ */
 export async function deleteTelegramMessage(options = {}) {
   const {
     token,
@@ -309,6 +330,10 @@ export async function deleteTelegramMessage(options = {}) {
 /**
  * Llama a un método de la Bot API que NO es un envío (`getMe`, `getChat`, `answerCallbackQuery`…).
  * Devuelve lo que dice el proveedor (`result`).
+ * @param {string} [options.metodo] Alias de `method` (deprecated; se retira tras la Ola 5).
+ * @param {object} [options.cuerpo] Alias de `body` (deprecated; se retira tras la Ola 5).
+ * @param {number} [options.intentos] Alias de `attempts` (deprecated; se retira tras la Ola 5).
+ * @param {Function} [options.espera] Alias de `wait` (deprecated; se retira tras la Ola 5).
  */
 export async function callTelegramMethod(options = {}) {
   const {

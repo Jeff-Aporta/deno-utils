@@ -122,7 +122,10 @@ function readText(path) {
   return readFileSync(path, "utf8");
 }
 
-/** Los ficheros que el consumidor pasa: se detectan solos (.env o JSON de secretos). */
+/** Los ficheros que el consumidor pasa: se detectan solos (.env o JSON de secretos).
+ * @param {string[]} [options.archivos] Alias de `files` (deprecated; se retira tras la Ola 5).
+ * @param {object} [options.entorno] Alias de `env` (deprecated; se retira tras la Ola 5).
+ */
 export function filesFrom(options = {}, env = currentEnv()) {
   // La variable nueva manda; la vieja sigue (alias de dos olas) porque los consumidores la ponen.
   const fromVariable = String(env.FREE_AI_FILES ?? env.IA_GRATIS_ARCHIVOS ?? "")
@@ -141,6 +144,12 @@ export function filesFrom(options = {}, env = currentEnv()) {
  * @param {string[]} [options.groqModels] Los modelos de Groq (`modelosGroq`, alias).
  * @param {string[]} [options.openrouterModels] Los modelos de OpenRouter (`modelosOpenRouter`, alias).
  * @param {string[]} [options.sttModels] Los modelos de STT (`modelosStt`, alias).
+ * @param {object} [options.entorno] Alias de `env` (deprecated; se retira tras la Ola 5).
+ * @param {string[]} [options.archivos] Alias de `files` (deprecated; se retira tras la Ola 5).
+ * @param {{groq?: string[], openrouter?: string[]}} [options.llaves] Alias de `keys` (deprecated; se retira tras la Ola 5).
+ * @param {string[]} [options.modelosGroq] Alias de `groqModels` (deprecated; se retira tras la Ola 5).
+ * @param {string[]} [options.modelosOpenRouter] Alias de `openrouterModels` (deprecated; se retira tras la Ola 5).
+ * @param {string[]} [options.modelosStt] Alias de `sttModels` (deprecated; se retira tras la Ola 5).
  * @returns {{groq: string[], openrouter: string[]}}
  */
 export function keys(options = {}) {
@@ -180,6 +189,10 @@ export function keys(options = {}) {
  * Los modelos a usar, según el entorno y el candado `:free` de OpenRouter.
  * @param {object} [env] Variables de entorno.
  * @param {object} [options] `{ modelosGroq, modelosOpenRouter, modelosStt }` para fijarlos.
+ * @param {object} [options.entorno] Alias de `env` (deprecated; se retira tras la Ola 5).
+ * @param {string[]} [options.modelosGroq] Alias de `groqModels` (deprecated; se retira tras la Ola 5).
+ * @param {string[]} [options.modelosOpenRouter] Alias de `openrouterModels` (deprecated; se retira tras la Ola 5).
+ * @param {string[]} [options.modelosStt] Alias de `sttModels` (deprecated; se retira tras la Ola 5).
  */
 export function modelsFor(env = currentEnv(), options = {}) {
   const list = (bruto) => String(bruto ?? "").split(",").map((x) => x.trim()).filter(Boolean);
@@ -197,6 +210,7 @@ export function modelsFor(env = currentEnv(), options = {}) {
  * Todas las combinaciones (llave, modelo) disponibles, intercaladas por llave para repartir la carga.
  * OpenRouter solo entra con modelos `:free` (candado, también comprobado en la llamada).
  * @param {object} [options] las mismas de `keys()`.
+ * @param {object} [options.entorno] Alias de `env` (deprecated; se retira tras la Ola 5).
  */
 export function routes(options = {}) {
   const { groq, openrouter } = keys(options);
@@ -212,7 +226,9 @@ export function routes(options = {}) {
   return out;
 }
 
-/** Las rutas de STT (Groq Whisper): cada modelo con cada llave de Groq. */
+/** Las rutas de STT (Groq Whisper): cada modelo con cada llave de Groq.
+ * @param {object} [options.entorno] Alias de `env` (deprecated; se retira tras la Ola 5).
+ */
 export function sttRoutes(options = {}) {
   const { groq } = keys(options);
   const m = modelsFor(options.env ?? options.entorno ?? currentEnv(), options);

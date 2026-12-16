@@ -88,6 +88,19 @@ export function asMessages(text, system = null) {
  * Durante el periodo de gracia (migración de idioma, 11-dic-2026) se aceptan también los nombres viejos:
  * `temperatura`, `intentos`, `rutas`, `llaves`, `archivos`, `modelosGroq`, `modelosOpenRouter`, `espera`,
  * `estado` y `timeout`.
+ * @param {number} [options.temperatura] Alias de `temperature` (deprecated; se retira tras la Ola 5).
+ * @param {number} [options.intentos] Alias de `attempts` (deprecated; se retira tras la Ola 5).
+ * @param {object[]} [options.rutas] Alias de `routes` (deprecated; se retira tras la Ola 5).
+ * @param {{groq?: string[], openrouter?: string[]}} [options.llaves] Alias de `keys` (deprecated; se retira tras la Ola 5).
+ * @param {string[]} [options.archivos] Alias de `files` (deprecated; se retira tras la Ola 5).
+ * @param {string[]} [options.modelosGroq] Alias de `groqModels` (deprecated; se retira tras la Ola 5).
+ * @param {string[]} [options.modelosOpenRouter] Alias de `openrouterModels` (deprecated; se retira tras la Ola 5).
+ * @param {string[]} [options.modelosStt] Alias de `sttModels` (deprecated; se retira tras la Ola 5).
+ * @param {Function} [options.espera] Alias de `wait` (deprecated; se retira tras la Ola 5).
+ * @param {object} [options.estado] Alias de `state` (deprecated; se retira tras la Ola 5).
+ * @param {number} [options.timeout] Alias de `timeoutMs` (deprecated; se retira tras la Ola 5).
+ * @param {number} [options.esperaMs] Alias de `waitMs` (deprecated; se retira tras la Ola 5).
+ * @param {object} [options.entorno] Alias de `env` (deprecated; se retira tras la Ola 5).
  * @returns {Promise<object>} El objeto pedido (o `{ texto }` si `json: false`).
  */
 export async function completeFree(messages, options = {}) {
@@ -182,6 +195,18 @@ export async function completeFree(messages, options = {}) {
  * Durante el periodo de gracia (migración de idioma, 11-dic-2026) se aceptan también los nombres viejos:
  * `nombre`, `idioma`, `tipo`, `llaves`, `archivos`, `estado`, `espera`, `intentos`, `timeout`, `esperaMs` y
  * `modelosStt`.
+ * @param {string} [options.nombre] Alias de `name` (deprecated; se retira tras la Ola 5).
+ * @param {string} [options.idioma] Alias de `language` (deprecated; se retira tras la Ola 5).
+ * @param {string} [options.tipo] Alias de `type` (deprecated; se retira tras la Ola 5).
+ * @param {{groq?: string[], openrouter?: string[]}} [options.llaves] Alias de `keys` (deprecated; se retira tras la Ola 5).
+ * @param {string[]} [options.archivos] Alias de `files` (deprecated; se retira tras la Ola 5).
+ * @param {object} [options.estado] Alias de `state` (deprecated; se retira tras la Ola 5).
+ * @param {Function} [options.espera] Alias de `wait` (deprecated; se retira tras la Ola 5).
+ * @param {number} [options.intentos] Alias de `attempts` (deprecated; se retira tras la Ola 5).
+ * @param {number} [options.timeout] Alias de `timeoutMs` (deprecated; se retira tras la Ola 5).
+ * @param {number} [options.esperaMs] Alias de `waitMs` (deprecated; se retira tras la Ola 5).
+ * @param {string[]} [options.modelosStt] Alias de `sttModels` (deprecated; se retira tras la Ola 5).
+ * @param {object} [options.entorno] Alias de `env` (deprecated; se retira tras la Ola 5).
  * @returns {Promise<{texto: string, _modelo: string, _llave: string}>}
  */
 export async function transcribeFree(bytes, options = {}) {

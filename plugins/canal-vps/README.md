@@ -13,20 +13,20 @@ que no migra nada.
 - **adjunto**: la ficha de un fichero ya subido al almacén del consumidor, con su **caducidad**.
 - **túnel**: el hostname público de entrada, que publica el conector del túnel.
 
-La lógica (quién publica, quién edita, la caducidad, la presencia) está en `logic.ts` (**pura**: habla con el almacenamiento por un puerto, sin
-HTTP ni base de datos); el cableado, en `server.ts`.
+La lógica (quién publica, quién edita, la caducidad, la presencia) está en `logic.ts` (**pura**: habla con el almacenamiento por un puerto,
+sin HTTP ni base de datos); el cableado, en `server.ts`.
 
 ## Estructura
 
-| Fichero        | Qué lleva                                                                                        |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| `index.ts`     | el **JSON** del plugin (`PluginDef`), el alias `canalVps` y la definición **MCP** (`mcp`)        |
-| `schemas.ts`   | los **tipos**, los **Zod** y **todas las constantes** (tablas, columnas, límites, nombres MCP)   |
-| `logic.ts`        | la **lógica de negocio pura** (publicar, listar, editar, baja, reacciones, presencia, caducidad) |
-| `server.ts`    | **sólo cableado**: los handlers, la puerta del token y el `mcp`                                  |
+| Fichero       | Qué lleva                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------ |
+| `index.ts`    | el **JSON** del plugin (`PluginDef`), el alias `canalVps` y la definición **MCP** (`mcp`)        |
+| `schemas.ts`  | los **tipos**, los **Zod** y **todas las constantes** (tablas, columnas, límites, nombres MCP)   |
+| `logic.ts`    | la **lógica de negocio pura** (publicar, listar, editar, baja, reacciones, presencia, caducidad) |
+| `server.ts`   | **sólo cableado**: los handlers, la puerta del token y el `mcp`                                  |
 | `protocol.ts` | el **catálogo del protocolo** (lo que devuelve `GET /api/protocolo`)                             |
-| `realtime.ts`  | la **sala de tiempo real** (la clase `ChannelRoom`)                                              |
-| `store.ts`   | las **claves y firmas** de los ficheros                                                          |
+| `realtime.ts` | la **sala de tiempo real** (la clase `ChannelRoom`)                                              |
+| `store.ts`    | las **claves y firmas** de los ficheros                                                          |
 
 ## Tablas y columnas
 

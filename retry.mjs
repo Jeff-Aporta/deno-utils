@@ -35,6 +35,12 @@ export function retryAfterMs(response) {
  * @param {boolean} [options.respectRetryAfter=true] Si la respuesta trae Retry-After, ese manda (`respetarRetryAfter`, alias).
  * @param {Function} [options.wait] La espera (para las pruebas) (`espera`, alias).
  * @param {Function} [options.onError] Aviso por intento fallido (intento, error).
+ * @param {number} [options.intentos] Alias de `attempts` (deprecated; se retira tras la Ola 5).
+ * @param {number} [options.esperaInicial] Alias de `initialWait` (deprecated; se retira tras la Ola 5).
+ * @param {number} [options.esperaMaxima] Alias de `maxWait` (deprecated; se retira tras la Ola 5).
+ * @param {number} [options.azar] Alias de `jitter` (deprecated; se retira tras la Ola 5).
+ * @param {boolean} [options.respetarRetryAfter] Alias de `respectRetryAfter` (deprecated; se retira tras la Ola 5).
+ * @param {Function} [options.espera] Alias de `wait` (deprecated; se retira tras la Ola 5).
  * @returns {Promise<*>} Lo que devuelva `action`.
  */
 export async function retry(action, options = {}) {
@@ -79,6 +85,9 @@ export async function retry(action, options = {}) {
  * @param {number} [options.attempts=30] Cuántas rondas (`intentos`, alias).
  * @param {number} [options.wait=1000] Espera entre rondas (ms) (`espera`, alias).
  * @param {Function} [options.waitFn] La espera (para las pruebas) (`esperaFn`, alias).
+ * @param {number} [options.intentos] Alias de `attempts` (deprecated; se retira tras la Ola 5).
+ * @param {Function} [options.espera] Alias de `wait` (deprecated; se retira tras la Ola 5).
+ * @param {Function} [options.esperaFn] Alias de `waitFn` (deprecated; se retira tras la Ola 5).
  * @returns {Promise<*>} Lo que devuelva la condición.
  */
 export async function waitUntil(condition, options = {}) {
