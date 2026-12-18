@@ -17,7 +17,7 @@
  *
  * La lógica de negocio está en `lu.ts`; el cableado del servidor, en `server.ts`.
  */
-import { administrable, exposed, pks, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable, exposed, pks, security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, McpPluginDef, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import {
   type CanalAdjunto,
@@ -66,9 +66,9 @@ export const canalPlugin: PluginDef = {
           security: "protected",
           zod: ZPublicarCanal,
           returns: "json",
-          ops: {
+          action: {
             /** `POST canal/mensajes/publicar`: publica con el autor de la sesión. */
-            publicar(this: ClientPlugin, input: PublicarCanalInput): Promise<CanalMensaje> {
+            fn: function publicar(this: ClientPlugin, input: PublicarCanalInput): Promise<CanalMensaje> {
               return this.call<CanalMensaje>("publicar", input);
             },
           },
@@ -80,9 +80,9 @@ export const canalPlugin: PluginDef = {
           security: "protected",
           zod: ZListarCanal,
           returns: "json",
-          ops: {
+          action: {
             /** `GET canal/mensajes/listar?canal=&hilo=&desde=&limite=`: mensajes desde una marca de tiempo. */
-            listar(this: ClientPlugin, canal: string, hilo?: string, desde?: string, limite?: number): Promise<CanalMensaje[]> {
+            fn: function listar(this: ClientPlugin, canal: string, hilo?: string, desde?: string, limite?: number): Promise<CanalMensaje[]> {
               return this.call<CanalMensaje[]>("listar", {
                 canal,
                 ...(hilo !== undefined ? { hilo } : {}),
@@ -100,9 +100,9 @@ export const canalPlugin: PluginDef = {
           security: "protected",
           zod: ZEditarCanal,
           returns: "json",
-          ops: {
+          action: {
             /** `PUT canal/mensaje/{idmensaje}/editar`: agrega una versión del mensaje. */
-            editar(this: ClientPlugin, idmensaje: string, input: EditarCanalInput): Promise<CanalMensaje> {
+            fn: function editar(this: ClientPlugin, idmensaje: string, input: EditarCanalInput): Promise<CanalMensaje> {
               return this.call<CanalMensaje>("editar", input, { idmensaje });
             },
           },
@@ -114,9 +114,9 @@ export const canalPlugin: PluginDef = {
           pks,
           security: "protected",
           returns: "json",
-          ops: {
+          action: {
             /** `DELETE canal/mensaje/{idmensaje}/eliminar`: baja lógica. */
-            eliminar(this: ClientPlugin, idmensaje: string): Promise<CanalMensaje> {
+            fn: function eliminar(this: ClientPlugin, idmensaje: string): Promise<CanalMensaje> {
               return this.call<CanalMensaje>("eliminar", undefined, { idmensaje });
             },
           },
@@ -128,9 +128,9 @@ export const canalPlugin: PluginDef = {
           pks,
           security: "protected",
           returns: "json",
-          ops: {
+          action: {
             /** `GET canal/mensaje/{idmensaje}/reacciones`: reacciones del mensaje. */
-            reacciones(this: ClientPlugin, idmensaje: string): Promise<CanalReaccion[]> {
+            fn: function reacciones(this: ClientPlugin, idmensaje: string): Promise<CanalReaccion[]> {
               return this.call<CanalReaccion[]>("reacciones", undefined, { idmensaje });
             },
           },
@@ -154,9 +154,9 @@ export const canalPlugin: PluginDef = {
           security: "protected",
           zod: ZReaccionarCanal,
           returns: "json",
-          ops: {
+          action: {
             /** `POST canal/reacciones/reaccionar`: la reacción pertenece al bot de la sesión. */
-            reaccionar(this: ClientPlugin, input: ReaccionarCanalInput): Promise<CanalReaccion> {
+            fn: function reaccionar(this: ClientPlugin, input: ReaccionarCanalInput): Promise<CanalReaccion> {
               return this.call<CanalReaccion>("reaccionar", input);
             },
           },
@@ -168,9 +168,9 @@ export const canalPlugin: PluginDef = {
           security: "protected",
           zod: ZQuitarReaccion,
           returns: "json",
-          ops: {
+          action: {
             /** `DELETE canal/reacciones/quitar`: quita la reacción del bot de la sesión. */
-            quitar(this: ClientPlugin, input: QuitarReaccionInput): Promise<CanalReaccion | null> {
+            fn: function quitar(this: ClientPlugin, input: QuitarReaccionInput): Promise<CanalReaccion | null> {
               return this.call<CanalReaccion | null>("quitar", input);
             },
           },
@@ -194,9 +194,9 @@ export const canalPlugin: PluginDef = {
           security: "protected",
           zod: ZRegistrarAdjunto,
           returns: "json",
-          ops: {
+          action: {
             /** `POST canal/adjuntos/registrar`: ficha de un objeto ya subido al almacén del consumidor. */
-            registrar(this: ClientPlugin, input: RegistrarAdjuntoInput): Promise<CanalAdjunto> {
+            fn: function registrar(this: ClientPlugin, input: RegistrarAdjuntoInput): Promise<CanalAdjunto> {
               return this.call<CanalAdjunto>("registrar", input);
             },
           },
@@ -208,9 +208,9 @@ export const canalPlugin: PluginDef = {
           security: "protected",
           zod: ZListarAdjuntos,
           returns: "json",
-          ops: {
+          action: {
             /** `GET canal/adjuntos/listar?idmensaje=`: adjuntos de un mensaje. */
-            listar(this: ClientPlugin, input: ListarAdjuntosInput = {}): Promise<CanalAdjunto[]> {
+            fn: function listar(this: ClientPlugin, input: ListarAdjuntosInput = {}): Promise<CanalAdjunto[]> {
               return this.call<CanalAdjunto[]>("listar", input);
             },
           },

@@ -4,7 +4,7 @@
  * El plugin no sabe de dónde sale el almacén: lo inyecta el consumidor (`cfg`/`services`). Así el transversal no
  * depende del sistema de ficheros y el servicio decide (en la VPS, una carpeta).
  */
-import { firmarHmac, verificarHmac } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
+import { firmarHmac, verificarHmac } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
 import { PREFIJO_ARCHIVOS } from "./protocolo.ts";
 
 /** La clave del fichero: `canal/<canal>/<aaaa-mm>/<id>-<nombre>` (la misma que usaba R2). */

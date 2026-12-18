@@ -10,7 +10,7 @@
  * lógica de negocio vive en `lu.ts` (pura, sin HTTP) y el cableado en `server.ts`.
  */
 import { z } from "zod";
-import { listar, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { listar, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ColumnDef, ConMimeArchivo, ConNombre } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 // ===================================================================================== constantes

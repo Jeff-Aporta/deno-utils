@@ -12,7 +12,7 @@
  * consumidor (por `cfg`, por `services` o por el propio request).
  */
 import { z } from "zod";
-import { listar, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { listar, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ColumnDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 // ===================================================================================== constantes

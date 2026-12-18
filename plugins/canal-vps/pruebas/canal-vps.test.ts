@@ -10,8 +10,8 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { SecurityHooks } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { createRouter, createServer, type Router } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { signJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/common/jwt.ts";
-import type { JwtHs256Claims } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
+import { signJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/jwt.ts";
+import type { JwtHs256Claims } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 import { canalVpsServer } from "../server.ts";
 import type { Mensaje, PresenciaVista, Reaccion } from "../schemas.ts";
 

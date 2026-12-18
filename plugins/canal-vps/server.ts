@@ -15,7 +15,7 @@
  * que difunde el realtime, por `services`.
  */
 import { HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { jwtSession, verifyJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/common/jwt.ts";
+import { jwtSession, verifyJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/jwt.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { claveDe, firmarDescarga, verificarDescarga } from "./almacen.ts";
 import { canalVpsPlugin, mcp } from "./index.ts";

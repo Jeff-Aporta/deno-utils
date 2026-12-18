@@ -14,7 +14,7 @@
  * NADA DE LA VPS: ni IPs, ni hostnames, ni rutas absolutas, ni secretos, ni nombres de canales reales. Eso lo pone el
  * consumidor (por `cfg`, por `services` o por el propio request).
  */
-import { administrable } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { McpPluginDef, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import {
   COLUMNAS_ADJUNTOS,
