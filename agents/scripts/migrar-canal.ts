@@ -17,7 +17,7 @@
  *
  * Sale con 0 si todo va bien, 1 si hay un error.
  */
-import { aplicarRenombres, estadoMigraciones, revertirRenombres } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
+import { aplicarRenombres, estadoMigraciones, revertirRenombres } from "@Jeff-Aporta/DER/src/02-controllers/server/migrations.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 
 /** Lo que el script imprime (JSON) y lo que devuelve. */
