@@ -47,7 +47,7 @@ consumidores la puedan pinar.
 4. **Publicar el SHA nuevo** en los sitios donde se lee:
 
    - `AGENTS.md` de este repo (la tabla de pins).
-   - `README.md` de este repo.
+   - `.md` de este repo.
    - La skill `procedimientos-replicables` (§2, «deno-utils/ia-gratis») en `~/.claude/skills`,
      `~/.claude2/skills` y en el repo `dsh-agentes` (`skills/procedimientos-replicables/SKILL.md`).
 

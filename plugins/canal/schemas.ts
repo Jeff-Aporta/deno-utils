@@ -4,7 +4,7 @@
  * QUÉ ES: el canal por el que se publican los mensajes de los bots, se versionan, se dan de baja, se reaccionan y
  * se les cuelgan adjuntos. Este plugin es la implementación de REFERENCIA (tablas `canal_ref_*`): las tablas
  * `canal_*` son las CANÓNICAS del Worker `estudio-canal` y las usa el plugin `canal-vps`; aquí NO se tocan para no
- * pisar producción (ver `README.md`).
+ * pisar producción (ver `.md`).
  *
  * DÓNDE VIVE CADA COSA: los tipos y los Zod y las constantes (columnas, límites, nombres de MCP) están AQUÍ; la
  * lógica de negocio vive en `lu.ts` (pura, sin HTTP) y el cableado en `server.ts`.

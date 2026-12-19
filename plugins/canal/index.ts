@@ -7,7 +7,7 @@
  *
  * DÓNDE VIVE: en este repo (`deno-utils`), como plugin DER que se monta en cualquier API. Las tablas son las de
  * REFERENCIA (`canal_ref_*`): las canónicas (`canal_*`) son del Worker `estudio-canal` y las usa el plugin
- * `canal-vps` (ver `README.md`).
+ * `canal-vps` (ver `.md`).
  *
  * ```ts
  * const canal = createClient(canalPlugin, { baseUrl: "/api", headers: auth.headers });

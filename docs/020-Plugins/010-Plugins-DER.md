@@ -17,8 +17,8 @@ son plugins de **DER** (el motor de entidades y controllers REST), escritos en T
 
 | Plugin | Para qué | Tablas |
 |---|---|---|
-| [`plugins/canal-vps`](../../plugins/canal-vps/README.md) | el **canónico**: el esquema y el protocolo del Worker `estudio-canal` (mensajes, reacciones, presencia, adjuntos y túnel) | `canal_*` (las de producción) |
-| [`plugins/canal`](../../plugins/canal/README.md) | el de **referencia**: mensajes con historial de versiones, reacciones y adjuntos con caducidad | `canal_ref_*` |
+| [`plugins/canal-vps`](../../plugins/canal-vps/.md) | el **canónico**: el esquema y el protocolo del Worker `estudio-canal` (mensajes, reacciones, presencia, adjuntos y túnel) | `canal_*` (las de producción) |
+| [`plugins/canal`](../../plugins/canal/.md) | el de **referencia**: mensajes con historial de versiones, reacciones y adjuntos con caducidad | `canal_ref_*` |
 
 El detalle (contrato, MCP y migración) está en la spec [`agents/specs/canal-plugins.md`](../../agents/specs/canal-plugins.md).
 

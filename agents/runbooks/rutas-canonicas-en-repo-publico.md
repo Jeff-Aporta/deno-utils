@@ -82,9 +82,9 @@ público»): es **arreglar el contenido**.
    - Si falla por el escaneo: es el paso 2 otra vez. Si falla por otra cosa: se mira ese fallo aparte.
 
 5. **Actualizar el índice**: si se ha creado un runbook nuevo, se añade su fila a `AGENTS.md` y a
-   `agents/runbooks/README.md` (el índice es exhaustivo: cero huérfanos).
+   `agents/runbooks/.md` (el índice es exhaustivo: cero huérfanos).
 
-   - Verifica: `grep -n 'rutas-canonicas-en-repo-publico' AGENTS.md agents/runbooks/README.md` sale en los dos.
+   - Verifica: `grep -n 'rutas-canonicas-en-repo-publico' AGENTS.md agents/runbooks/.md` sale en los dos.
    - Si falla: se completa la tabla del índice antes de cerrar.
 
 ## Informe

@@ -6,7 +6,7 @@
  * en memoria del proceso. El plugin no sabe de WebSockets: el servicio le entrega un `SocketSala` (el `enviar` y el
  * `cerrar` de su socket).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/canal.md
  */
 import { VERSION_PROTOCOLO, VIDA_HORAS } from "./protocolo.ts";

@@ -66,7 +66,7 @@ por repo), sin que dos encargos toquen el mismo repo a la vez.
    - Si falla el push: reintentar una vez; si sigue, **PARAR** y reportar.
 
 6. **Publicar el pin** (el SHA donde el módulo cambió por última vez) en los sitios donde se lee:
-   `AGENTS.md` (tabla de pins), `README.md` y la skill `procedimientos-replicables` (§2) en `~/.claude/skills`,
+   `AGENTS.md` (tabla de pins), `.md` y la skill `procedimientos-replicables` (§2) en `~/.claude/skills`,
    `~/.claude2/skills` y en el repo `dsh-agentes` (`skills/procedimientos-replicables/SKILL.md`).
 
    ```bash
