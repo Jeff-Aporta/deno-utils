@@ -56,13 +56,14 @@ function fakeFetch(responder) {
 }
 
 /** Una ruta de OpenRouter con una llave. */
-const ruta = (modelo, key) => ({ prov: "openrouter", url: "https://openrouter.ai/api/v1/chat/completions", key, modelo });
+// La URL es de EJEMPLO: el fetch de la prueba es falso (no se llama a nadie).
+const route = (modelo, key) => ({ prov: "openrouter", url: "https://ejemplo.invalid/chat/completions", key, modelo });
 
 /** Las opciones de una llamada: sin esperas (el reloj es el del estado, no el real). */
 const opt = (extra = {}) => ({ json: true, maxWaitMs: 0, ...extra });
 
 /** El estado en memoria de un modelo: se acaba su pausa (como si hubiera pasado el tiempo). */
-function expira(state, mid) {
+function expire(state, mid) {
   const data = state.read();
   if (data[mid]) data[mid].until = 0;
 }
@@ -89,7 +90,7 @@ test("el orden manda: los modelos se prueban del primero al último", async () =
   const r = await completeFree([{ role: "user", content: "hola" }], opt({
     fetch,
     state,
-    routes: [ruta("a:free", "or_1"), ruta("b:free", "or_1"), ruta("c:free", "or_1")],
+    routes: [route("a:free", "or_1"), route("b:free", "or_1"), route("c:free", "or_1")],
   }));
   assert.equal(r.ok, true);
   assert.deepEqual(fetch.llamadas.map((c) => c.modelo), ["a:free", "b:free", "c:free"]);
@@ -102,10 +103,10 @@ test("la pausa es POR MODELO: 5 min y cada fallo seguido lo dobla, hasta 6 h", a
   const minutos = (ms) => Math.round(ms / 60000);
   const esperado = [5, 10, 20, 40, 80, 160, 320, 360];
   for (const paso of esperado) {
-    await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch, state, routes: [ruta("a:free", "or_1")] })));
+    await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch, state, routes: [route("a:free", "or_1")] })));
     assert.equal(minutos(state.step(mid)), paso, `el fallo ${state.modelFailures(mid)} debería pausar ${paso} min`);
     assert.ok(state.modelUntil(mid) > Date.now(), "el modelo queda en pausa");
-    expira(state, mid); // pasa el tiempo: la pausa se acaba
+    expire(state, mid); // pasa el tiempo: la pausa se acaba
   }
   assert.equal(state.modelFailures(mid), 8);
 });
@@ -116,9 +117,9 @@ test("la pausa y su tope son configurables", async () => {
   const fetch = fakeFetch(() => httpResponse(500, { error: { message: "boom" } }));
   const pasos = [];
   for (let i = 0; i < 4; i++) {
-    await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch, state, routes: [ruta("a:free", "or_1")] })));
+    await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch, state, routes: [route("a:free", "or_1")] })));
     pasos.push(state.step(mid));
-    expira(state, mid);
+    expire(state, mid);
   }
   assert.deepEqual(pasos, [1000, 2000, 4000, 4000]);
 });
@@ -128,11 +129,11 @@ test("un acierto deja el modelo a cero (y se apunta su último acierto)", async 
   const mid = modelId("openrouter", "a:free");
   let fallar = true;
   const fetch = fakeFetch(() => (fallar ? httpResponse(500, { error: { message: "boom" } }) : httpResponse(200, chat('{"ok":true}'))));
-  await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch, state, routes: [ruta("a:free", "or_1")] })));
+  await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch, state, routes: [route("a:free", "or_1")] })));
   assert.equal(state.modelFailures(mid), 1);
-  expira(state, mid);
+  expire(state, mid);
   fallar = false;
-  const r = await completeFree([{ role: "user", content: "hola" }], opt({ fetch, state, routes: [ruta("a:free", "or_1")] }));
+  const r = await completeFree([{ role: "user", content: "hola" }], opt({ fetch, state, routes: [route("a:free", "or_1")] }));
   assert.equal(r.ok, true);
   assert.equal(state.modelFailures(mid), 0, "un acierto reinicia los fallos seguidos");
   assert.equal(state.modelUntil(mid), 0, "un acierto deja el modelo sin pausa");
@@ -142,11 +143,11 @@ test("un acierto deja el modelo a cero (y se apunta su último acierto)", async 
 test("un modelo en pausa NO recibe peticiones", async () => {
   const state = inMemoryState();
   const fetch = fakeFetch(() => httpResponse(500, { error: { message: "boom" } }));
-  const routes = [ruta("a:free", "or_1"), ruta("b:free", "or_1")];
+  const routes = [route("a:free", "or_1"), route("b:free", "or_1")];
   await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch, state, routes })));
-  const antes = fetch.llamadas.length;
+  const before = fetch.llamadas.length;
   await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch, state, routes })));
-  const nuevas = fetch.llamadas.slice(antes);
+  const nuevas = fetch.llamadas.slice(before);
   assert.equal(nuevas.filter((c) => c.modelo === "a:free").length, 0, "el modelo en pausa no se llama");
 });
 
@@ -159,7 +160,7 @@ test("un 402 de una llave NO pone en pausa el modelo: la otra llave responde", a
   const r = await completeFree([{ role: "user", content: "hola" }], opt({
     fetch,
     state,
-    routes: [ruta("a:free", "or_mala"), ruta("a:free", "or_buena")],
+    routes: [route("a:free", "or_mala"), route("a:free", "or_buena")],
   }));
   assert.equal(r.ok, true);
   assert.equal(r._llave, "…uena", "responde la segunda llave");
@@ -180,7 +181,7 @@ test("una respuesta VACÍA pasa al siguiente modelo", async () => {
   const r = await completeFree([{ role: "user", content: "hola" }], opt({
     fetch,
     state,
-    routes: [ruta("a:free", "or_1"), ruta("b:free", "or_1")],
+    routes: [route("a:free", "or_1"), route("b:free", "or_1")],
   }));
   assert.equal(r.ok, true);
   assert.equal(r._modelo, "openrouter/b:free");
@@ -190,12 +191,12 @@ test("una respuesta VACÍA pasa al siguiente modelo", async () => {
 test("un 404 es un fallo del MODELO y un 429 diario es un fallo de la LLAVE", async () => {
   const state404 = inMemoryState();
   const fetch404 = fakeFetch(() => httpResponse(404, { error: { message: "no existe" } }));
-  await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch: fetch404, state: state404, routes: [ruta("a:free", "or_1")] })));
+  await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch: fetch404, state: state404, routes: [route("a:free", "or_1")] })));
   assert.equal(state404.modelFailures(modelId("openrouter", "a:free")), 1, "el 404 castiga al modelo");
 
   const state429 = inMemoryState();
   const fetch429 = fakeFetch(() => httpResponse(429, { error: { message: "this key reached its daily limit" } }));
-  await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch: fetch429, state: state429, routes: [ruta("a:free", "or_1")] })));
+  await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch: fetch429, state: state429, routes: [route("a:free", "or_1")] })));
   assert.equal(state429.modelFailures(modelId("openrouter", "a:free")), 0, "el límite diario es de la llave");
   assert.ok(state429.until(keyId({ prov: "openrouter", key: "or_1" })) > Date.now(), "la llave queda enfriada hasta su reinicio");
 });
@@ -203,34 +204,34 @@ test("un 404 es un fallo del MODELO y un 429 diario es un fallo de la LLAVE", as
 test("si el retry-after es mayor, manda ese", async () => {
   const state = inMemoryState();
   const fetch = fakeFetch(() => httpResponse(429, { error: { message: "rate limit" } }, { "retry-after": "3600" }));
-  await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch, state, routes: [ruta("a:free", "or_1")] })));
+  await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch, state, routes: [route("a:free", "or_1")] })));
   assert.equal(state.step(modelId("openrouter", "a:free")), 3600000);
 });
 
 test("si todos están en pausa, el error dice la hora del próximo intento y no se llama a nadie", async () => {
   const state = inMemoryState();
   const fetch = fakeFetch(() => httpResponse(500, { error: { message: "boom" } }));
-  const routes = [ruta("a:free", "or_1")];
+  const routes = [route("a:free", "or_1")];
   await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch, state, routes })));
-  const antes = fetch.llamadas.length;
+  const before = fetch.llamadas.length;
   await assert.rejects(
     () => completeFree([{ role: "user", content: "hola" }], opt({ fetch, state, routes })),
     /próximo intento es a las \d{2}:\d{2}/,
   );
-  assert.equal(fetch.llamadas.length, antes, "no se martillea: nadie recibe peticiones");
+  assert.equal(fetch.llamadas.length, before, "no se martillea: nadie recibe peticiones");
 });
 
 test("el panel ve la cadena: los diez modelos, con su estado y su último acierto", async () => {
   const state = inMemoryState();
   const fetch = fakeFetch(() => httpResponse(500, { error: { message: "boom" } }));
-  await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch, state, routes: [ruta(DEFAULT_OPENROUTER_MODELS[0], "or_1")] })));
+  await assert.rejects(() => completeFree([{ role: "user", content: "hola" }], opt({ fetch, state, routes: [route(DEFAULT_OPENROUTER_MODELS[0], "or_1")] })));
   const chain = modelChain({ state });
   assert.equal(chain.length, 10);
-  assert.equal(chain[0].modelo, DEFAULT_OPENROUTER_MODELS[0]);
-  assert.equal(chain[0].estado, "pausa");
-  assert.equal(chain[0].fallos, 1);
-  assert.ok(chain[0].hasta > Date.now());
-  assert.equal(chain[1].estado, "disponible");
+  assert.equal(chain[0].model, DEFAULT_OPENROUTER_MODELS[0]);
+  assert.equal(chain[0].state, "paused");
+  assert.equal(chain[0].failures, 1);
+  assert.ok(chain[0].until > Date.now());
+  assert.equal(chain[1].state, "ready");
 });
 
 test("dos procesos a la vez al vencer la pausa: sale UNA sola petición de prueba", async () => {

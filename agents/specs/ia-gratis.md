@@ -108,7 +108,7 @@ leen de ahí (vendorizados o por CDN) y **no la repiten**.
 | 10 | `nvidia/nemotron-3.5-lightning:free` |
 
 El estado de la cadena (lo que ve el panel) lo da `modelChain({ state })`:
-`[{ modelo, estado: 'disponible' | 'pausa', hasta, fallos, ultimoAcierto }, …]`, los diez y en orden.
+`[{ model, state: 'ready' | 'paused', until, failures, lastSuccess }, …]`, los diez y en orden.
 
 ## Pruebas (sobre el QUÉ)
 

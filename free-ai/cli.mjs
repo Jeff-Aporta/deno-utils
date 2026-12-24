@@ -72,7 +72,7 @@ export async function transcribeFile(file, options = {}) {
 }
 
 /** La hora (HH:MM) de una fecha. */
-function horaDe(ms) {
+function hourOf(ms) {
   const d = new Date(ms);
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
@@ -85,12 +85,12 @@ function horaDe(ms) {
  */
 export function chain(options = {}) {
   const rows = modelChain(options);
-  rows.forEach((fila, i) => {
-    const estado = fila.estado === "pausa"
-      ? `en pausa hasta ${horaDe(fila.hasta)} · ${fila.fallos} fallo${fila.fallos === 1 ? "" : "s"} seguido${fila.fallos === 1 ? "" : "s"}`
+  rows.forEach((row, i) => {
+    const state = row.state === "paused"
+      ? `en pausa hasta ${hourOf(row.until)} · ${row.failures} fallo${row.failures === 1 ? "" : "s"} seguido${row.failures === 1 ? "" : "s"}`
       : "disponible";
-    const ultimo = fila.ultimoAcierto ? ` · último acierto ${horaDe(fila.ultimoAcierto)}` : "";
-    console.log(`${String(i + 1).padStart(2, " ")}. ${fila.modelo} — ${estado}${ultimo}`);
+    const last = row.lastSuccess ? ` · último acierto ${hourOf(row.lastSuccess)}` : "";
+    console.log(`${String(i + 1).padStart(2, " ")}. ${row.model} — ${state}${last}`);
   });
   return rows;
 }

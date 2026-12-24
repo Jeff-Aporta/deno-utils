@@ -121,11 +121,11 @@ async function safeJson(r) {
 }
 
 /** El mensaje de error de la respuesta (si lo hay). */
-function errorMessage(data) {
-  const error = data?.error;
-  if (!error) return "";
-  if (typeof error === "string") return error;
-  return String(error.message ?? error.code ?? "");
+function messageOf(data) {
+  const err = data?.error;
+  if (!err) return "";
+  if (typeof err === "string") return err;
+  return String(err.message ?? err.code ?? "");
 }
 
 /** ¿Es el límite DIARIO de la cuenta (fallo de la llave) o un 429 del proveedor (fallo del modelo)? */
@@ -163,7 +163,7 @@ async function callRoute(ctx, route, options, bodyFor) {
     const status = Number(r?.status ?? 0);
     const retryAfterMs = retryAfterOf(r);
     const data = await safeJson(r);
-    const message = errorMessage(data);
+    const message = messageOf(data);
     if (status === 401 || status === 402 || status === 403) {
       // Fallo de la LLAVE: no castiga al modelo.
       return { kind: "key", detail: detail(`${status}`), retryAfterMs };
@@ -274,13 +274,13 @@ function nextPause(ctx, groups) {
   for (const group of groups) {
     const until = ctx.state.modelUntil(modelId(group.prov, group.modelo));
     if (until <= Date.now()) continue;
-    if (!soonest || until < soonest.until) soonest = { until, ms: until - Date.now(), modelo: group.modelo };
+    if (!soonest || until < soonest.until) soonest = { until, ms: until - Date.now(), model: group.modelo };
   }
   return soonest;
 }
 
 /** La hora (HH:MM) de una fecha. */
-function horaDe(ms) {
+function hourOf(ms) {
   const d = new Date(ms);
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
@@ -288,27 +288,27 @@ function horaDe(ms) {
 /** El error claro cuando todos los modelos están en pausa: dice cuándo se vuelve a intentar. */
 function pauseMessage(pause) {
   if (!pause) return "ningún modelo gratis respondió: todos los modelos de OpenRouter están en pausa";
-  return `todos los modelos de OpenRouter están en pausa; el próximo intento es a las ${horaDe(pause.until)} (${pause.modelo})`;
+  return `todos los modelos de OpenRouter están en pausa; el próximo intento es a las ${hourOf(pause.until)} (${pause.model})`;
 }
 
 /**
  * La CADENA de los modelos de OpenRouter: cada uno con su estado (disponible o en pausa), su próximo
  * intento y su último acierto. Es lo que enseña el panel del 4399.
  * @param {object} [options] `{ state }` o `{ statePath }`, y `models` para otra lista.
- * @returns {{modelo: string, estado: string, hasta: number, fallos: number, ultimoAcierto: number}[]}
+ * @returns {{model: string, state: string, until: number, failures: number, lastSuccess: number}[]}
  */
 export function modelChain(options = {}) {
   const ctx = context(options);
   const models = options.models ?? options.openrouterModels ?? options.modelosOpenRouter ?? DEFAULT_OPENROUTER_MODELS;
-  return models.map((modelo) => {
-    const mid = modelId("openrouter", modelo);
-    const hasta = ctx.state.modelUntil(mid);
+  return models.map((model) => {
+    const mid = modelId("openrouter", model);
+    const until = ctx.state.modelUntil(mid);
     return {
-      modelo,
-      estado: hasta > Date.now() ? "pausa" : "disponible",
-      hasta,
-      fallos: ctx.state.modelFailures(mid),
-      ultimoAcierto: ctx.state.modelLastSuccess(mid),
+      model,
+      state: until > Date.now() ? "paused" : "ready",
+      until,
+      failures: ctx.state.modelFailures(mid),
+      lastSuccess: ctx.state.modelLastSuccess(mid),
     };
   });
 }

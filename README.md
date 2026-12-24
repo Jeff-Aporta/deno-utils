@@ -74,7 +74,7 @@ si falla, el error dice **la hora del próximo intento**.
 import { modelChain } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@<sha40>/free-ai/mod.mjs';
 
 modelChain({ state: { path: '/ruta/estado.json' } });
-// [{ modelo, estado: 'disponible' | 'pausa', hasta, fallos, ultimoAcierto }, …]  (los diez, en orden)
+// [{ model, state: 'ready' | 'paused', until, failures, lastSuccess }, …]  (los diez, en orden)
 ```
 
 El CLI lo enseña: `node free-ai/cli.mjs chain`.

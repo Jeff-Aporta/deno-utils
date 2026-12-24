@@ -1,0 +1,8 @@
+{
+  "_nota": "Gate de ESTE repo (el modulo publico de utilidades). El gate es el gate REAL: los tipos, las pruebas (Deno y Node) y el escaneo de secretos (este repo es PUBLICO).",
+  "prueba": "deno task test:all && deno task scan",
+  "idiomaCodigo": {
+    "migracionPendiente": true,
+    "motivo": "deno-utils esta en la ola de idioma (ficheros, carpetas e identificadores en ingles; comentarios y documentos en espanol). Los nombres viejos siguen como alias @deprecated (dos olas). Quitar esta marca al terminar la ola."
+  }
+}
