@@ -24,11 +24,24 @@ export const GROQ_STT_URL = "https://api.groq.com/openai/v1/audio/transcriptions
 
 /** Modelos de Groq por defecto (se pueden cambiar con `GRATIS_MODELOS_GROQ`). */
 export const DEFAULT_GROQ_MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
-/** Modelos de OpenRouter por defecto: SOLO los que terminan en `:free` (nunca se gasta saldo). */
+/**
+ * Modelos de OpenRouter por defecto: SOLO los que terminan en `:free` (nunca se gasta saldo).
+ *
+ * LA FUENTE ÚNICA (orden del autor, 24-dic-2026): estos DIEZ modelos, EN ESTE ORDEN. Cada llamada los
+ * recorre desde el primero y salta los que están en pausa; el que responde es el primero que queda.
+ * Ningún consumidor vuelve a traer su propia lista: la toma de aquí.
+ */
 export const DEFAULT_OPENROUTER_MODELS = [
-  "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "nvidia/nemotron-3.5-lightning:free",
   "particle-ai/particle-1:free",
+  "prime-intellect/intellect-4:free",
+  "z-ai/glm-5.3:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "google/gemma-4-31b-it:free",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "recursive/flint-v1.1:free",
+  "nvidia/nemotron-3.5-lightning:free",
 ];
 /** Modelos de STT por defecto (Whisper de Groq). */
 export const DEFAULT_STT_MODELS = ["whisper-large-v3-turbo", "whisper-large-v3"];

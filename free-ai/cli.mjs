@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { basename, extname } from "node:path";
 import { pathToFileURL } from "node:url";
 import { keys, routes, sttRoutes } from "./keys.mjs";
-import { completeFree, transcribeFree } from "./mod.mjs";
+import { completeFree, modelChain, transcribeFree } from "./mod.mjs";
 
 /** El tipo MIME según la extensión del audio (Groq mira el nombre, no solo el mime). */
 export const AUDIO_TYPES = {
@@ -71,11 +71,39 @@ export async function transcribeFile(file, options = {}) {
   return r;
 }
 
+/** La hora (HH:MM) de una fecha. */
+function horaDe(ms) {
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+/**
+ * La CADENA de los modelos de OpenRouter: los diez, en orden, con su estado.
+ * Es lo que se ve en el panel del 4399: quién está disponible y quién está en pausa y hasta cuándo.
+ * @param {object} [options] `{ state }` o `{ statePath }`.
+ * @returns {object[]} La cadena (un objeto por modelo).
+ */
+export function chain(options = {}) {
+  const rows = modelChain(options);
+  rows.forEach((fila, i) => {
+    const estado = fila.estado === "pausa"
+      ? `en pausa hasta ${horaDe(fila.hasta)} · ${fila.fallos} fallo${fila.fallos === 1 ? "" : "s"} seguido${fila.fallos === 1 ? "" : "s"}`
+      : "disponible";
+    const ultimo = fila.ultimoAcierto ? ` · último acierto ${horaDe(fila.ultimoAcierto)}` : "";
+    console.log(`${String(i + 1).padStart(2, " ")}. ${fila.modelo} — ${estado}${ultimo}`);
+  });
+  return rows;
+}
+
 /** El CLI: `probe` | `transcribe <archivo>` (los comandos viejos en español siguen valiendo, dos olas). */
 export async function main(argv = []) {
   const order = argv[0];
   if (order === "probe" || order === "probar") {
     await probe();
+    return 0;
+  }
+  if (order === "chain" || order === "cadena") {
+    chain();
     return 0;
   }
   if (order === "transcribe" || order === "transcribir") {
@@ -90,7 +118,7 @@ export async function main(argv = []) {
     console.log(JSON.stringify(r));
     return 0;
   }
-  console.error("uso: ... probe | transcribe <archivo> [--lang es]");
+  console.error("uso: ... probe | chain | transcribe <archivo> [--lang es]");
   return 2;
 }
 

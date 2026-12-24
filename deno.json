@@ -23,7 +23,7 @@
   },
   "tasks": {
     "check": "deno check mod.mjs free-ai/mod.mjs free-ai/cli.mjs telegram.mjs retry.mjs atomic.mjs ia-gratis/mod.mjs ia-gratis/cli.mjs ficheros/atomico.mjs reintentos/reintentar.mjs telegram/enviar.mjs plugins/",
-    "test": "deno test --allow-env --allow-read --allow-write --allow-net tests/",
+    "test": "deno test --allow-env --allow-read --allow-write --allow-net --allow-run tests/",
     "test:plugins": "deno test --allow-env --allow-read --allow-write --allow-net plugins/",
     "test:node": "node --test \"tests/*.test.mjs\"",
     "test:all": "deno task check && deno task test && deno task test:plugins && deno task test:node",
