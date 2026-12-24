@@ -24,6 +24,61 @@ lo pone el consumidor en su configuración local.
 
 El índice completo de los documentos está en [`AGENTS.md`](AGENTS.md).
 
+## free-ai
+
+El módulo del lenguaje gratis: **Groq primero** (con su rotación de llaves) y, detrás, la **cadena de los
+diez modelos `:free` de OpenRouter** en el orden que fijó el autor. La lista vive en UNA sola fuente
+(`DEFAULT_OPENROUTER_MODELS`, en [`free-ai/keys.mjs`](free-ai/keys.mjs)): los consumidores la leen de ahí
+(vendorizada o por CDN) y **no la repiten**.
+
+### La cadena de OpenRouter
+
+| # | Modelo |
+|---|---|
+| 1 | `particle-ai/particle-1:free` |
+| 2 | `prime-intellect/intellect-4:free` |
+| 3 | `z-ai/glm-5.3:free` |
+| 4 | `nvidia/nemotron-3-ultra-550b-a55b:free` |
+| 5 | `google/gemma-4-31b-it:free` |
+| 6 | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` |
+| 7 | `nvidia/nemotron-3.5-super-vl:free` |
+| 8 | `google/gemma-4-26b-a4b-it:free` |
+| 9 | `recursive/flint-v1.1:free` |
+| 10 | `nvidia/nemotron-3.5-lightning:free` |
+
+El **orden manda**: cada llamada recorre la cadena del primero al último y **se salta los que están en pausa**.
+Con dos llaves, se prueba el modelo con la llave que toca y, si el fallo es de la **llave**, con la otra, antes de
+pasar al siguiente modelo.
+
+### El enfriamiento (por MODELO, compartido por las dos llaves)
+
+| Qué pasó | Qué se enfría | Hasta cuándo |
+|---|---|---|
+| 404, 5xx, 429 del proveedor, tiempo agotado o respuesta **vacía** | el **modelo** | 5 min y cada fallo seguido lo **dobra** (5, 10, 20, 40 min…) hasta un tope de **6 h**. Una respuesta válida lo deja a **cero**. Si el `retry-after` es mayor, manda ese. |
+| 401, 402, 403 o el **429 del límite diario** de la cuenta | la **llave** (NO castiga al modelo) | hasta el reinicio del día (medianoche UTC) |
+
+Los dos pasos (el primer enfriamiento y el tope) son configurables (`modelFirstStepMs` y `modelMaxStepMs`).
+El estado vive en un **fichero del nodo** con escritura **atómica** (temporal + renombrar), para que lo respeten
+todos los procesos y sobreviva a un reinicio.
+
+### La SONDA (una sola llamada)
+
+Cuando vence la pausa de un modelo, **una sola llamada** lo prueba (las demás lo saltan hasta saber el resultado):
+la sonda se reclama con un fichero exclusivo (`wx`), así que dos procesos a la vez hacen **una** petición.
+Si **todos** los modelos están en pausa, no se martillea: se espera al que vence antes, se prueba **una** vez y,
+si falla, el error dice **la hora del próximo intento**.
+
+### Ver la cadena
+
+```js
+import { modelChain } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@<sha40>/free-ai/mod.mjs';
+
+modelChain({ state: { path: '/ruta/estado.json' } });
+// [{ modelo, estado: 'disponible' | 'pausa', hasta, fallos, ultimoAcierto }, …]  (los diez, en orden)
+```
+
+El CLI lo enseña: `node free-ai/cli.mjs chain`.
+
 ### Los plugins de DER (una zona aparte)
 
 Los módulos de arriba son ESM puros (Deno y Node ≥ 22, sin dependencias npm). La carpeta [`plugins/`](plugins/) es
@@ -163,9 +218,14 @@ El **estado de enfriamiento** (qué llave está en cuarentena y hasta cuándo) s
 
 1. **OpenRouter solo con modelos `:free`**: si el id del modelo no termina en `:free`, no se llama. El candado
    está en el código y hay una prueba que lo comprueba.
-2. **Rotación**: round-robin entre las (llave, modelo) libres; una llave que da 429/402/5xx entra en
-   enfriamiento (`retry-after`, o 20 s → 60 s → 5 min) y se salta hasta que se enfría.
-3. **La llave nunca se escribe** en la respuesta, en los logs ni en el estado: solo su identificador corto.
+2. **El orden de la cadena manda**: los diez modelos de OpenRouter se prueban del primero al último y se saltan
+   los que están en pausa (ver [free-ai](#free-ai)).
+3. **El enfriamiento es por MODELO** (5 min y cada fallo seguido lo dobla, hasta 6 h; un acierto lo pone a cero) y
+   lo comparten las dos llaves. Solo los fallos de la **llave** (401/402/403 y el 429 del límite diario) enfrían
+   la llave, y no castigan al modelo.
+4. **Rotación**: round-robin entre las (llave, modelo) libres; una llave que da 401/402/403 o el 429 del límite
+   diario entra en enfriamiento (hasta el reinicio del día) y se salta hasta que se enfría.
+5. **La llave nunca se escribe** en la respuesta, en los logs ni en el estado: solo su identificador corto.
 
 ## Cómo se trabaja aquí
 

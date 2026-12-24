@@ -53,7 +53,7 @@ deno-utils/
   docs/  (6 entradas) la documentación, con índice y visor
   free-ai/  (4 entradas) el módulo de lenguaje y voz gratis (`keys.mjs`, `state.mjs`, `mod.mjs`, `cli.mjs`)
   plugins/  (2 entradas) los plugins de DER (TypeScript): `canal` (referencia) y `canal-vps` (canónico)
-  tests/  (5 entradas) las pruebas (Deno y Node)
+  tests/  (6 entradas) las pruebas (Deno y Node)
   atomic.mjs  el módulo de escritura atómica
   retry.mjs  el módulo de reintentos
   telegram.mjs  el módulo del transporte de Telegram
