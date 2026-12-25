@@ -9,8 +9,8 @@ por repo), sin que dos encargos toquen el mismo repo a la vez.
 | Qué | Dónde |
 |---|---|
 | Este repo (la fuente) | el clon local de este repo (`dsh-full/agents/deno-utils`) |
-| La herramienta que vendoriza | `agents/scripts/vendorizar.mjs` (de este repo) |
-| El script que escanea secretos | `agents/scripts/escaneo-secretos.mjs` (de este repo) |
+| La herramienta que vendoriza | `agents/scripts/vendorize.mjs` (de este repo) |
+| El script que escanea secretos | `agents/scripts/secret-scan.mjs` (de este repo) |
 | Los consumidores | el repo que la usa (cada uno con su `vendor/deno-utils/vendor.json`) |
 
 > Este repo es público: aquí no se escriben rutas absolutas de ninguna máquina ni ningún nombre de llave.
@@ -46,7 +46,7 @@ por repo), sin que dos encargos toquen el mismo repo a la vez.
 4. **La puerta (obligatoria; este repo es público)**:
 
    ```bash
-   deno task publicar
+   deno task publish
    ```
 
    - Verifica: check + test:all + escaneo de secretos, todo en verde y el escaneo «limpio».
@@ -93,7 +93,7 @@ por repo), sin que dos encargos toquen el mismo repo a la vez.
    pin** de un consumidor que ya usa el módulo:
 
    ```bash
-   node agents/scripts/vendorizar.mjs <carpeta-consumidor> <sha40> <modulo>
+   node agents/scripts/vendorize.mjs <carpeta-consumidor> <sha40> <modulo>
    ```
 
    - Verifica: `vendor/deno-utils/vendor.json` del consumidor tiene el SHA nuevo y los ficheros del módulo.

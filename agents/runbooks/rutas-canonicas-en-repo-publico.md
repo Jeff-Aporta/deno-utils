@@ -13,8 +13,8 @@ Dotfiles a la ruta canónica del meta-repo `dsh-full/agents/<repo>`), dejar las 
 día y sin filtrar la máquina**, y que la puerta del repo siga en verde.
 
 > **Este repo es PÚBLICO**: en su contenido no puede haber rutas absolutas de ninguna máquina, ni llaves, ni IPs,
-> ni nombres de usuario del sistema. La puerta que lo vigila es `agents/scripts/escaneo-secretos.mjs` (tarea
-> `deno task escaneo`), y la ejecuta `deno task publicar` antes de cada push.
+> ni nombres de usuario del sistema. La puerta que lo vigila es `agents/scripts/secret-scan.mjs` (tarea
+> `deno task scan`), y la ejecuta `deno task publish` antes de cada push.
 
 ## El fallo que motivó este runbook (7-dic-2026)
 
@@ -32,9 +32,9 @@ público»): es **arreglar el contenido**.
 | Qué | Dónde |
 |---|---|
 | Este repo (la fuente) | el clon local de este repo (`dsh-full/agents/deno-utils`) |
-| La puerta | `agents/scripts/escaneo-secretos.mjs` (de este repo) |
-| La tarea | `deno task escaneo` · la puerta entera: `deno task publicar` |
-| La prueba que la vigila | `pruebas/escaneo.test.mjs` |
+| La puerta | `agents/scripts/secret-scan.mjs` (de este repo) |
+| La tarea | `deno task scan` · la puerta entera: `deno task publish` |
+| La prueba que la vigila | `tests/scan.test.mjs` |
 
 ## Pasos
 
@@ -66,7 +66,7 @@ público»): es **arreglar el contenido**.
 3. **Pasar la puerta**:
 
    ```bash
-   deno task escaneo
+   deno task scan
    ```
 
    - Verifica: sale «✔ escaneo de secretos: limpio» y el código de salida es 0.
@@ -100,5 +100,5 @@ RESULTADO: <OK|FALLO>
 ## Lo que nunca se hace aquí
 
 - **Nunca** se relaja el escáner (ni se amplía la lista de permitidos para que pase una ruta de máquina).
-- **Nunca** se borra ni se desactiva `pruebas/escaneo.test.mjs`: describe el QUÉ («este repo es público»).
+- **Nunca** se borra ni se desactiva `tests/scan.test.mjs`: describe el QUÉ («este repo es público»).
 - **Nunca** se escribe una ruta absoluta de máquina en este repo, ni siquiera «solo en un comentario».

@@ -7,7 +7,7 @@
  * pisar producción (ver `README.md`).
  *
  * DÓNDE VIVE CADA COSA: los tipos y los Zod y las constantes (columnas, límites, nombres de MCP) están AQUÍ; la
- * lógica de negocio vive en `lu.ts` (pura, sin HTTP) y el cableado en `server.ts`.
+ * lógica de negocio vive en `logic.ts` (pura, sin HTTP) y el cableado en `server.ts`.
  */
 import { z } from "zod";
 import { listar, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
@@ -16,39 +16,39 @@ import type { ColumnDef, ConMimeArchivo, ConNombre } from "@Jeff-Aporta/DER/src/
 // ===================================================================================== constantes
 
 /** Nombre del plugin (el de la tabla de plugins y el del registro MCP). */
-export const NOMBRE_PLUGIN = "canal";
+export const PLUGIN_NAME = "canal";
 
 /** Tablas del plugin (las de REFERENCIA: las canónicas `canal_*` son del Worker y las usa `canal-vps`). */
-export const TABLA_MENSAJES = "canal_ref_mensajes";
-export const TABLA_REACCIONES = "canal_ref_reacciones";
-export const TABLA_ADJUNTOS = "canal_ref_adjuntos";
+export const MESSAGES_TABLE = "canal_ref_mensajes";
+export const REACTIONS_TABLE = "canal_ref_reacciones";
+export const ATTACHMENTS_TABLE = "canal_ref_adjuntos";
 
 /** Vida predeterminada de un adjunto (72 horas), en segundos. */
-export const TTL_ADJUNTOS_SEG = 72 * 60 * 60;
+export const ATTACHMENTS_TTL_SEC = 72 * 60 * 60;
 
 /** Tipo predeterminado de un mensaje. */
-export const TIPO_MENSAJE = "texto";
+export const MESSAGE_TYPE = "texto";
 
 /** Nombre predeterminado de un adjunto. */
-export const NOMBRE_ADJUNTO = "archivo";
+export const ATTACHMENT_NAME = "archivo";
 
 /** Cuántos mensajes trae el listado cuando no se pide otro límite. */
-export const LIMITE_MENSAJES = 100;
+export const MESSAGES_LIMIT = 100;
 
 /** El límite del listado de mensajes (tope duro). */
-export const LIMITE_MENSAJES_MAX = 200;
+export const MESSAGES_MAX_LIMIT = 200;
 
 /** Cuántos adjuntos puede llevar un mensaje. */
-export const LIMITE_ADJUNTOS_MENSAJE = 20;
+export const MESSAGE_ATTACHMENTS_LIMIT = 20;
 
 /** Cuántos adjuntos (o reacciones) se listan de una vez. */
-export const LIMITE_LISTADO = 200;
+export const LIST_LIMIT = 200;
 
 /** Las entidades del plugin que se publican por MCP. */
-export const ENTIDADES_MCP = ["mensajes", "reacciones", "adjuntos"] as const;
+export const MCP_ENTITIES = ["mensajes", "reacciones", "adjuntos"] as const;
 
 /** Los procedimientos propios del plugin que se publican por MCP. */
-export const PROCEDIMIENTOS_MCP = [
+export const MCP_PROCEDURES = [
   "publicar",
   "listar",
   "editar",
@@ -68,16 +68,16 @@ export const PROCEDIMIENTOS_MCP = [
  * todavía no la traduce a `NOT NULL` (sólo conoce `requerido`): hasta que la soporte, la columna queda nula en la
  * base, pero el plugin SIEMPRE escribe su valor.
  */
-export type ColumnaCanal = ColumnDef & { nonNullable?: true };
+export type CanalColumn = ColumnDef & { nonNullable?: true };
 
 /** Las columnas del mensaje. */
-export const COLUMNAS_MENSAJES: Record<string, ColumnaCanal> = {
+export const MESSAGE_COLUMNS: Record<string, CanalColumn> = {
   idmensaje: { type: "string", pk, length: 64, listar },
   canal: { type: "string", length: 160, nonNullable: true, listar },
   hilo: { type: "string", length: 160, listar },
   de: { type: "string", length: 120, nonNullable: true, listar },
   texto: { type: "text", nonNullable: true, listar },
-  tipo: { type: "string", length: 40, default: TIPO_MENSAJE, listar },
+  tipo: { type: "string", length: 40, default: MESSAGE_TYPE, listar },
   msgorigen: { type: "string", length: 240, listar },
   ts: { type: "datetime", nonNullable: true, listar },
   jcontenido: { type: "json" },
@@ -87,7 +87,7 @@ export const COLUMNAS_MENSAJES: Record<string, ColumnaCanal> = {
 };
 
 /** Las columnas de la reacción (la llave es el mensaje + el bot que reacciona). */
-export const COLUMNAS_REACCIONES: Record<string, ColumnaCanal> = {
+export const REACTION_COLUMNS: Record<string, CanalColumn> = {
   idmensaje: { type: "string", pk, length: 64, listar },
   de: { type: "string", pk, length: 120, listar },
   reaccion: { type: "string", length: 64, nonNullable: true, listar },
@@ -95,7 +95,7 @@ export const COLUMNAS_REACCIONES: Record<string, ColumnaCanal> = {
 };
 
 /** Las columnas del adjunto (la ficha de lo ya subido al almacén del consumidor). */
-export const COLUMNAS_ADJUNTOS: Record<string, ColumnaCanal> = {
+export const ATTACHMENT_COLUMNS: Record<string, CanalColumn> = {
   idadjunto: { type: "string", pk, length: 64, listar },
   idmensaje: { type: "string", length: 64, listar },
   nombre: { type: "string", length: 300, nonNullable: true, listar },
@@ -115,10 +115,10 @@ export type CanalConfig = { ttlAdjuntosSeg: number };
 export type CanalVersion = { texto: string; ts: string; adjuntos: string[] };
 
 /** El historial de versiones de un mensaje (la última es la vigente). */
-export type CanalHistorial = CanalVersion[];
+export type CanalHistory = CanalVersion[];
 
 /** Un mensaje publicado en un canal (o en un hilo de un canal). */
-export type CanalMensaje = {
+export type CanalMessage = {
   idmensaje: string;
   canal: string;
   hilo: string | null;
@@ -127,17 +127,17 @@ export type CanalMensaje = {
   tipo: string;
   msgorigen: string | null;
   ts: Date;
-  jcontenido: CanalHistorial | null;
+  jcontenido: CanalHistory | null;
   indexcita: string | null;
   bactivo: boolean;
   adjuntos: string[] | null;
 };
 
 /** La reacción de un bot a un mensaje. */
-export type CanalReaccion = { idmensaje: string; de: string; reaccion: string; ts: Date };
+export type CanalReaction = { idmensaje: string; de: string; reaccion: string; ts: Date };
 
 /** La ficha de un adjunto ya subido al almacén del consumidor. */
-export type CanalAdjunto = ConNombre & ConMimeArchivo & {
+export type CanalAttachment = ConNombre & ConMimeArchivo & {
   idadjunto: string;
   idmensaje: string | null;
   bytes: number;
@@ -147,7 +147,7 @@ export type CanalAdjunto = ConNombre & ConMimeArchivo & {
 };
 
 /** Lo que se le pide al canal para publicar un mensaje. */
-export type PublicarCanalInput = {
+export type PublishCanalInput = {
   canal: string;
   hilo?: string | null | undefined;
   texto: string;
@@ -160,16 +160,16 @@ export type PublicarCanalInput = {
 };
 
 /** Lo que se le pide al canal para editar un mensaje (agrega una versión). */
-export type EditarCanalInput = { texto: string; adjuntos?: string[] | undefined; ts?: string | undefined };
+export type EditCanalInput = { texto: string; adjuntos?: string[] | undefined; ts?: string | undefined };
 
 /** Lo que se le pide al canal para reaccionar a un mensaje. */
-export type ReaccionarCanalInput = { idmensaje: string; reaccion: string };
+export type ReactCanalInput = { idmensaje: string; reaccion: string };
 
 /** Lo que se le pide al canal para quitar la reacción del bot de la sesión. */
-export type QuitarReaccionInput = { idmensaje: string };
+export type RemoveReactionInput = { idmensaje: string };
 
 /** Lo que se le pide al canal para registrar un adjunto ya subido. */
-export type RegistrarAdjuntoInput = {
+export type RegisterAttachmentInput = {
   nombre?: string | undefined;
   mime: string;
   bytes: number;
@@ -179,7 +179,7 @@ export type RegistrarAdjuntoInput = {
 };
 
 /** Los filtros del listado de mensajes (desde una marca de tiempo). */
-export type ListarCanalInput = {
+export type ListCanalInput = {
   canal: string;
   hilo?: string | undefined;
   desde?: string | undefined;
@@ -187,73 +187,73 @@ export type ListarCanalInput = {
 };
 
 /** El filtro del listado de adjuntos. */
-export type ListarAdjuntosInput = { idmensaje?: string | undefined };
+export type ListAttachmentsInput = { idmensaje?: string | undefined };
 
 /**
- * El PUERTO del canal: lo que la lógica de negocio (`lu.ts`) necesita del almacenamiento.
+ * El PUERTO del canal: lo que la lógica de negocio (`logic.ts`) necesita del almacenamiento.
  *
  * Es un puerto (no un controller de DER) para que la lógica sea pura y se pueda probar sin HTTP ni base de datos.
  */
-export type CanalPuerto = {
+export type CanalPort = {
   /** El mensaje por su id (`null` si no existe). */
-  mensaje(idmensaje: string): Promise<CanalMensaje | null>;
+  message(idmensaje: string): Promise<CanalMessage | null>;
   /** Guarda el mensaje (alta o cambio) y devuelve la fila guardada. */
-  guardarMensaje(mensaje: CanalMensaje): Promise<CanalMensaje>;
+  saveMessage(message: CanalMessage): Promise<CanalMessage>;
   /** Los mensajes del canal (opcionalmente del hilo) desde una marca de tiempo. */
-  listarMensajes(filtro: ListarCanalInput): Promise<CanalMensaje[]>;
+  listMessages(filter: ListCanalInput): Promise<CanalMessage[]>;
   /** Las reacciones de un mensaje. */
-  reacciones(idmensaje: string): Promise<CanalReaccion[]>;
+  reactions(idmensaje: string): Promise<CanalReaction[]>;
   /** Guarda la reacción del bot (alta o cambio: la llave es el mensaje + el bot). */
-  guardarReaccion(reaccion: CanalReaccion): Promise<CanalReaccion>;
+  saveReaction(reaction: CanalReaction): Promise<CanalReaction>;
   /** Quita la reacción del bot (`null` si no había). */
-  borrarReaccion(idmensaje: string, de: string): Promise<CanalReaccion | null>;
+  deleteReaction(idmensaje: string, de: string): Promise<CanalReaction | null>;
   /** El adjunto por su id (`null` si no existe). */
-  adjunto(idadjunto: string): Promise<CanalAdjunto | null>;
+  attachment(idadjunto: string): Promise<CanalAttachment | null>;
   /** Guarda el adjunto y devuelve la fila guardada. */
-  guardarAdjunto(adjunto: CanalAdjunto): Promise<CanalAdjunto>;
+  saveAttachment(attachment: CanalAttachment): Promise<CanalAttachment>;
   /** Los adjuntos (opcionalmente los de un mensaje). */
-  listarAdjuntos(idmensaje?: string | undefined): Promise<CanalAdjunto[]>;
+  listAttachments(idmensaje?: string | undefined): Promise<CanalAttachment[]>;
   /** El reloj del puerto (para que la lógica sea determinista en las pruebas). */
-  ahora(): Date;
+  now(): Date;
 };
 
 // ===================================================================================== zod
 
 /** Zod de la configuración del canal. */
-export const ZCanalConfig = z.strictObject({ ttlAdjuntosSeg: z.number().int().positive().default(TTL_ADJUNTOS_SEG) });
+export const ZCanalConfig = z.strictObject({ ttlAdjuntosSeg: z.number().int().positive().default(ATTACHMENTS_TTL_SEC) });
 
 /** Zod de la fecha ISO usada por los mensajes y los adjuntos. */
-export const ZFechaCanal = z.string().min(4).max(40).regex(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/, "La fecha debe ser ISO (AAAA-MM-DDTHH:MM)");
+export const ZCanalDate = z.string().min(4).max(40).regex(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/, "La fecha debe ser ISO (AAAA-MM-DDTHH:MM)");
 
 /** Zod de la publicación en el canal. */
-export const ZPublicarCanal = z.strictObject({
+export const ZPublishCanal = z.strictObject({
   canal: z.string().min(1).max(160),
   hilo: z.string().min(1).max(160).nullable().optional(),
   texto: z.string().min(1).max(100000),
-  tipo: z.string().min(1).max(40).default(TIPO_MENSAJE),
+  tipo: z.string().min(1).max(40).default(MESSAGE_TYPE),
   msgorigen: z.string().min(1).max(240).nullable().optional(),
-  ts: ZFechaCanal.optional(),
+  ts: ZCanalDate.optional(),
   indexcita: z.string().min(1).max(64).nullable().optional(),
-  adjuntos: z.array(z.string().min(1).max(64)).max(LIMITE_ADJUNTOS_MENSAJE).optional(),
+  adjuntos: z.array(z.string().min(1).max(64)).max(MESSAGE_ATTACHMENTS_LIMIT).optional(),
   de: z.string().min(1).max(120).nullable().optional(),
 });
 
 /** Zod de la edición de un mensaje. */
-export const ZEditarCanal = z.strictObject({
+export const ZEditCanal = z.strictObject({
   texto: z.string().min(1).max(100000),
-  adjuntos: z.array(z.string().min(1).max(64)).max(LIMITE_ADJUNTOS_MENSAJE).optional(),
-  ts: ZFechaCanal.optional(),
+  adjuntos: z.array(z.string().min(1).max(64)).max(MESSAGE_ATTACHMENTS_LIMIT).optional(),
+  ts: ZCanalDate.optional(),
 });
 
 /** Zod de la reacción a un mensaje. */
-export const ZReaccionarCanal = z.strictObject({ idmensaje: z.string().min(1).max(64), reaccion: z.string().min(1).max(64) });
+export const ZReactCanal = z.strictObject({ idmensaje: z.string().min(1).max(64), reaccion: z.string().min(1).max(64) });
 
 /** Zod para quitar la reacción del bot de la sesión. */
-export const ZQuitarReaccion = z.strictObject({ idmensaje: z.string().min(1).max(64) });
+export const ZRemoveReaction = z.strictObject({ idmensaje: z.string().min(1).max(64) });
 
 /** Zod del registro de un adjunto. */
-export const ZRegistrarAdjunto = z.strictObject({
-  nombre: z.string().min(1).max(300).default(NOMBRE_ADJUNTO),
+export const ZRegisterAttachment = z.strictObject({
+  nombre: z.string().min(1).max(300).default(ATTACHMENT_NAME),
   mime: z.string().min(1).max(120),
   bytes: z.number().int().nonnegative(),
   clave: z.string().min(1).max(400),
@@ -262,12 +262,90 @@ export const ZRegistrarAdjunto = z.strictObject({
 });
 
 /** Zod del listado de mensajes. */
-export const ZListarCanal = z.strictObject({
+export const ZListCanal = z.strictObject({
   canal: z.string().min(1).max(160),
   hilo: z.string().min(1).max(160).optional(),
-  desde: ZFechaCanal.optional(),
-  limite: z.coerce.number().int().min(1).max(LIMITE_MENSAJES_MAX).default(LIMITE_MENSAJES),
+  desde: ZCanalDate.optional(),
+  limite: z.coerce.number().int().min(1).max(MESSAGES_MAX_LIMIT).default(MESSAGES_LIMIT),
 });
 
 /** Zod del listado de adjuntos. */
-export const ZListarAdjuntos = z.strictObject({ idmensaje: z.string().min(1).max(64).optional() });
+export const ZListAttachments = z.strictObject({ idmensaje: z.string().min(1).max(64).optional() });
+
+// ===================================================================================== aliases deprecated
+// Los nombres viejos se quedan dos olas (el plan de idioma del 11-dic-2026 los retira en la ola de limpieza).
+
+/** @deprecated Renombrado a `PLUGIN_NAME` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const NOMBRE_PLUGIN = PLUGIN_NAME;
+/** @deprecated Renombrado a `MESSAGES_TABLE` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const TABLA_MENSAJES = MESSAGES_TABLE;
+/** @deprecated Renombrado a `REACTIONS_TABLE` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const TABLA_REACCIONES = REACTIONS_TABLE;
+/** @deprecated Renombrado a `ATTACHMENTS_TABLE` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const TABLA_ADJUNTOS = ATTACHMENTS_TABLE;
+/** @deprecated Renombrado a `ATTACHMENTS_TTL_SEC` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const TTL_ADJUNTOS_SEG = ATTACHMENTS_TTL_SEC;
+/** @deprecated Renombrado a `MESSAGE_TYPE` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const TIPO_MENSAJE = MESSAGE_TYPE;
+/** @deprecated Renombrado a `ATTACHMENT_NAME` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const NOMBRE_ADJUNTO = ATTACHMENT_NAME;
+/** @deprecated Renombrado a `MESSAGES_LIMIT` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const LIMITE_MENSAJES = MESSAGES_LIMIT;
+/** @deprecated Renombrado a `MESSAGES_MAX_LIMIT` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const LIMITE_MENSAJES_MAX = MESSAGES_MAX_LIMIT;
+/** @deprecated Renombrado a `MESSAGE_ATTACHMENTS_LIMIT` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const LIMITE_ADJUNTOS_MENSAJE = MESSAGE_ATTACHMENTS_LIMIT;
+/** @deprecated Renombrado a `LIST_LIMIT` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const LIMITE_LISTADO = LIST_LIMIT;
+/** @deprecated Renombrado a `MCP_ENTITIES` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const ENTIDADES_MCP = MCP_ENTITIES;
+/** @deprecated Renombrado a `MCP_PROCEDURES` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const PROCEDIMIENTOS_MCP = MCP_PROCEDURES;
+/** @deprecated Renombrado a `MESSAGE_COLUMNS` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const COLUMNAS_MENSAJES = MESSAGE_COLUMNS;
+/** @deprecated Renombrado a `REACTION_COLUMNS` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const COLUMNAS_REACCIONES = REACTION_COLUMNS;
+/** @deprecated Renombrado a `ATTACHMENT_COLUMNS` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const COLUMNAS_ADJUNTOS = ATTACHMENT_COLUMNS;
+/** @deprecated Renombrado a `CanalColumn` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export type ColumnaCanal = CanalColumn;
+/** @deprecated Renombrado a `CanalHistory` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export type CanalHistorial = CanalHistory;
+/** @deprecated Renombrado a `CanalMessage` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export type CanalMensaje = CanalMessage;
+/** @deprecated Renombrado a `CanalReaction` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export type CanalReaccion = CanalReaction;
+/** @deprecated Renombrado a `CanalAttachment` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export type CanalAdjunto = CanalAttachment;
+/** @deprecated Renombrado a `PublishCanalInput` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export type PublicarCanalInput = PublishCanalInput;
+/** @deprecated Renombrado a `EditCanalInput` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export type EditarCanalInput = EditCanalInput;
+/** @deprecated Renombrado a `ReactCanalInput` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export type ReaccionarCanalInput = ReactCanalInput;
+/** @deprecated Renombrado a `RemoveReactionInput` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export type QuitarReaccionInput = RemoveReactionInput;
+/** @deprecated Renombrado a `RegisterAttachmentInput` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export type RegistrarAdjuntoInput = RegisterAttachmentInput;
+/** @deprecated Renombrado a `ListCanalInput` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export type ListarCanalInput = ListCanalInput;
+/** @deprecated Renombrado a `ListAttachmentsInput` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export type ListarAdjuntosInput = ListAttachmentsInput;
+/** @deprecated Renombrado a `CanalPort` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export type CanalPuerto = CanalPort;
+/** @deprecated Renombrado a `ZCanalDate` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const ZFechaCanal = ZCanalDate;
+/** @deprecated Renombrado a `ZPublishCanal` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const ZPublicarCanal = ZPublishCanal;
+/** @deprecated Renombrado a `ZEditCanal` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const ZEditarCanal = ZEditCanal;
+/** @deprecated Renombrado a `ZReactCanal` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const ZReaccionarCanal = ZReactCanal;
+/** @deprecated Renombrado a `ZRemoveReaction` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const ZQuitarReaccion = ZRemoveReaction;
+/** @deprecated Renombrado a `ZRegisterAttachment` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const ZRegistrarAdjunto = ZRegisterAttachment;
+/** @deprecated Renombrado a `ZListCanal` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const ZListarCanal = ZListCanal;
+/** @deprecated Renombrado a `ZListAttachments` (migración de idioma, 11-dic-2026). Se retira tras la Ola 5. No usar en código nuevo. */
+export const ZListarAdjuntos = ZListAttachments;

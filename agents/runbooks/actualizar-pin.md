@@ -1,6 +1,6 @@
 # Runbook: actualizar el pin de deno-utils en un consumidor
 
-**Objetivo**: llevar el módulo `ia-gratis` (u otro) de `Jeff-Aporta/deno-utils` a la última versión
+**Objetivo**: llevar el módulo `free-ai` (u otro) de `Jeff-Aporta/deno-utils` a la última versión
 verificada en el repo del consumidor, dejando registrado el SHA que se usa.
 
 **Rutas**
@@ -27,21 +27,21 @@ verificada en el repo del consumidor, dejando registrado el SHA que se usa.
 2. **Descargar el módulo y actualizar `vendor.json`** (en el repo del consumidor):
 
    ```bash
-   node agentes/scripts/vendorizar.mjs <carpeta-consumidor> <sha40> <modulo>[,<modulo>...]
+   node agents/scripts/vendorize.mjs <carpeta-consumidor> <sha40> <modulo>[,<modulo>...]
    ```
 
    El script copia cada módulo a `<consumidor>/vendor/deno-utils/<modulo>/` y **MERGEA** el manifiesto
-   `<consumidor>/vendor/deno-utils/vendor.json`: `repo`, `sha`, `modulos` (los que ya estaban + los nuevos),
-   `actualizado` y `ficheros`. Un consumidor puede usar varios módulos (p. ej. `ia-gratis,reintentos`): el pin
+   `<consumidor>/vendor/deno-utils/vendor.json`: `repo`, `sha`, `modules` (los que ya estaban + los nuevos),
+   `updated` y `files`. Un consumidor puede usar varios módulos (p. ej. `free-ai,retry`): el pin
    es el del commit nuevo para **todos** los módulos vendorizados.
 
-   - Verifica: `cat <consumidor>/vendor/deno-utils/vendor.json` → el `sha` es el nuevo y `modulos` trae todos.
+   - Verifica: `cat <consumidor>/vendor/deno-utils/vendor.json` → el `sha` es el nuevo y `modules` trae todos.
    - Si falla (red): reintentar hasta 3 veces; si sigue, **PARAR** y reportar (no dejar el pin a medias).
 
 3. **Comprobar que el consumidor sigue verde** (el gate de su repo):
 
    ```bash
-   node --test pruebas/
+   node --test tests/
    ```
 
    - Verifica: 0 fallos.

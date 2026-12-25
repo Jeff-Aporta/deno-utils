@@ -5,9 +5,9 @@
 // Aquí no hay secretos, ni IPs, ni rutas del sistema: eso lo pone el consumidor.
 //
 // Consumo por CDN (SIEMPRE con el SHA pinado):
-//   import { completarGratis, transcribirGratis } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@<sha40>/mod.mjs';
-export * from './ia-gratis/mod.mjs';
-export { main as cliIaGratis } from './ia-gratis/cli.mjs';
-export * from './reintentos/reintentar.mjs';
-export * from './ficheros/atomico.mjs';
-export * from './telegram/enviar.mjs';
+//   import { completeFree, transcribeFree } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@<sha40>/mod.mjs';
+export * from "./free-ai/mod.mjs";
+export { main as cliIaGratis } from "./free-ai/cli.mjs";
+export * from "./retry.mjs";
+export * from "./atomic.mjs";
+export * from "./telegram.mjs";
