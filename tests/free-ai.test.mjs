@@ -75,7 +75,7 @@ test("de un JSON de secretos solo se toman las llaves (ni la URL, ni los modelos
       cuenta: {
         openrouter: {
           apiKey: "sk-or-buena",
-          baseURL: "https://openrouter.ai/api/v1",
+          baseURL: "https://ejemplo.invalid/openrouter/api/v1",
           modeloPreferido: "nvidia/nemotron:free",
           modelosGratis: ["a/free:free", "b/free:free"],
           nota: "la llave de arriba es la buena",
@@ -110,8 +110,8 @@ test("la rotación reparte la carga entre las llaves disponibles", async () => {
   });
   const estado = inMemoryState();
   const fixedRoutes = [
-    { prov: "groq", url: "https://api.groq.com/x", key: "gsk_1", modelo: "m1" },
-    { prov: "groq", url: "https://api.groq.com/x", key: "gsk_2", modelo: "m2" },
+    { prov: "groq", url: "https://ejemplo.invalid/groq/x", key: "gsk_1", modelo: "m1" },
+    { prov: "groq", url: "https://ejemplo.invalid/groq/x", key: "gsk_2", modelo: "m2" },
   ];
   for (let i = 0; i < 4; i++) {
     const r = await completeFree([{ role: "user", content: "hola" }], { json: true, fetch, estado, rutas: fixedRoutes });
@@ -130,8 +130,8 @@ test("una llave que da 429 entra en enfriamiento y se salta en los siguientes in
   });
   const estado = inMemoryState();
   const fixedRoutes = [
-    { prov: "groq", url: "https://api.groq.com/x", key: "gsk_mala", modelo: "m1" },
-    { prov: "groq", url: "https://api.groq.com/x", key: "gsk_buena", modelo: "m2" },
+    { prov: "groq", url: "https://ejemplo.invalid/groq/x", key: "gsk_mala", modelo: "m1" },
+    { prov: "groq", url: "https://ejemplo.invalid/groq/x", key: "gsk_buena", modelo: "m2" },
   ];
   const r = await completeFree([{ role: "user", content: "hola" }], { json: true, fetch, estado, rutas: fixedRoutes });
   assert.equal(r.ok, true);
@@ -155,7 +155,7 @@ test("nunca se llama a un modelo de OpenRouter que no sea :free", async () => {
         json: true,
         fetch,
         estado: inMemoryState(),
-        rutas: [{ prov: "openrouter", url: "https://openrouter.ai/x", key: "or_a", modelo: "openai/gpt-4o" }],
+        rutas: [{ prov: "openrouter", url: "https://ejemplo.invalid/openrouter/x", key: "or_a", modelo: "openai/gpt-4o" }],
         intentos: 3,
         espera: async () => {},
       }),
@@ -179,7 +179,7 @@ test("la transcripción manda el audio a Whisper y devuelve el texto", async () 
     nombre: "nota.ogg",
     idioma: "es",
     tipo: "audio/ogg",
-    rutas: [{ prov: "groq", url: "https://api.groq.com/openai/v1/audio/transcriptions", key: "gsk_a", modelo: "whisper-large-v3-turbo" }],
+    rutas: [{ prov: "groq", url: "https://ejemplo.invalid/groq/audio/transcriptions", key: "gsk_a", modelo: "whisper-large-v3-turbo" }],
   });
   assert.equal(r.texto, "hola que tal");
   assert.equal(r._modelo, "groq/whisper-large-v3-turbo");
@@ -196,8 +196,8 @@ test("la transcripción rota entre las llaves hasta que una responde", async () 
     fetch,
     estado: inMemoryState(),
     rutas: [
-      { prov: "groq", url: "https://api.groq.com/openai/v1/audio/transcriptions", key: "gsk_1", modelo: "whisper-large-v3-turbo" },
-      { prov: "groq", url: "https://api.groq.com/openai/v1/audio/transcriptions", key: "gsk_2", modelo: "whisper-large-v3-turbo" },
+      { prov: "groq", url: "https://ejemplo.invalid/groq/audio/transcriptions", key: "gsk_1", modelo: "whisper-large-v3-turbo" },
+      { prov: "groq", url: "https://ejemplo.invalid/groq/audio/transcriptions", key: "gsk_2", modelo: "whisper-large-v3-turbo" },
     ],
   });
   assert.equal(r.texto, "texto");
